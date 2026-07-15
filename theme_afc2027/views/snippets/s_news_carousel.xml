@@ -19,7 +19,7 @@
                     section never renders empty.
                 -->
                 <t t-set="afc_news_posts" t-value="request.env['blog.post'].search(
-                    request.website.website_domain() + [('post_date', '&lt;=', datetime.datetime.now())],
+                    request.env['website'].get_current_website().website_domain() + [('post_date', '&lt;=', datetime.datetime.now())],
                     order='post_date desc', limit=9)"/>
 
                 <div id="afcNewsCarousel" class="carousel slide" data-bs-ride="false">
