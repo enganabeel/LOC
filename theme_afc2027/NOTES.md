@@ -1,0 +1,167 @@
+# theme_afc2027 — build notes
+
+## What this is
+An installable Odoo 18 website theme module inspired by the layout of
+https://ambitious-beach-0ac119c03.7.azurestaticapps.net/ (an LOC / major
+sporting-event corporate site): video hero, "Who We Are" mission block, news
+carousel, vendors/partners band, careers CTA, and a contact section — plus a
+matching header/footer and a pre-assembled homepage.
+
+## Install
+1. Copy the `theme_afc2027` folder into your Odoo 18 `addons` path (or a
+   custom addons repo mounted into your instance).
+2. Restart Odoo with `-u theme_afc2027` (or Apps > Update Apps List, then
+   search "Theme AFC2027 Corporate" and install).
+3. Go to the website, refresh — homepage should show the six sections.
+4. Open the website builder ("Edit") on the homepage to drag additional
+   copies of the six blocks (Hero Video, Who We Are, News Carousel,
+   Vendors/Partners, Careers CTA, Contact Split) onto any page.
+
+## Known approximations — replace before going live
+Because the reference site could only be read as rendered text/markdown
+(no direct access to its CSS/JS bundles or a screenshot), the following are
+**best-guess placeholders**, not extracted values:
+
+- **Colors** (`static/src/scss/primary_variables.scss`): deep green / gold /
+  near-black palette, chosen as a reasonable approximation for a Saudi
+  national sporting-event site. Swap the 6 hex values at the top of that
+  file (or via Website > Configuration > Theme once installed) for the real
+  brand kit.
+- **Fonts**: Montserrat (headings) + Inter (body) via Google Fonts, picked
+  as a plausible sporty/corporate pairing. Replace the `@import` in
+  `theme.scss` and the font names in `primary_variables.scss` once you have
+  the actual brand fonts.
+- **Images**: `static/src/img/hero-bg.jpg`, `stadium-night.jpg`,
+  `news-placeholder.jpg`, and `logo-light.svg` are all generated
+  placeholders (solid color + label). Replace with real assets.
+- **Nav/footer links**: `/about-us`, `/news`, careers portal, vendors page
+  etc. are placeholder URLs (`data/theme_data.xml`, `views/layout.xml`).
+  Point them at your real pages once built.
+- **News carousel**: currently renders 3 static placeholder cards. To make
+  it dynamic, swap the `t-foreach="3"` dummy loop in
+  `views/snippets/s_news_carousel.xml` for a loop over your actual news/blog
+  records (e.g. `website_blog` posts) once that app/content is in place.
+
+## Structural note — header/footer
+Odoo's stock header/footer are swappable "template options" built from
+several nested sub-templates whose internal ids can shift between 18.x point
+releases. To stay robust, this theme replaces the whole `<header>`/`<footer>`
+landmark tags inside `website.layout` (`views/layout.xml`) by tag, rather
+than patching internal sub-templates. Trade-off: the builder's built-in
+"transparent/boxed/hamburger" header quick-options won't apply to this
+custom header — instead everything is controlled by SCSS + the
+`website.menu` records in `data/theme_data.xml`. The header/footer text/
+images are still editable in place via the normal drag-edit mode.
+
+## Structural note — snippet registration
+`views/snippets_registry.xml` registers the six blocks into the builder's
+"Blocks" panel via an xpath on `website.snippets` targeting
+`#snippet_structure .o_panel_body`. If Odoo 18 has moved/renamed that
+container by the point release you're installing against, this view will
+fail on load — open `addons/website/views/snippets/snippets.xml` in your
+Odoo source, find the current panel container id, and update the xpath
+`expr` in that file. The six snippet templates themselves
+(`views/snippets/s_*.xml`) don't need to change.
+
+## Changelog
+- **v1.0.5** — Wired up a real full-bleed background video for the hero,
+  matching a screenshot of the actual reference site (aerial city footage,
+  centered white headline, plain circular play button below it, no inline
+  "Watch the welcome message" label). Two fixes:
+  - Added the missing `.hero-video-bg` CSS (`theme.scss`): the `<video>` tag
+    had no styling at all, so it was rendering as a normal inline element
+    instead of a full-bleed absolutely-positioned layer — that's why it
+    wasn't "in the same position" as the reference. It's now
+    `position: absolute; inset/width/height: 100%; object-fit: cover`,
+    sitting behind the gradient overlay and the text (fixed the z-index
+    stack: video → gradient → content). Hero text/play button are now
+    centered to match the screenshot too.
+  - The video modal (opened by the play button) previously contained an
+    `<iframe>` meant for a YouTube/Vimeo embed, which doesn't work for a
+    direct `.mp4` file. Replaced it with a `<video controls>` element;
+    `theme.js`'s `Afc2027HeroVideo` widget now copies the background video's
+    source into the modal on click, plays it with sound, and pauses/resets
+    it when the modal closes.
+  - Added `muted="muted"` to the background `<video>` — it was missing, and
+    Chrome/Safari/Firefox all refuse to `autoplay` a video with sound, so
+    the "in same position" issue may partly have looked like the video
+    wasn't showing at all if autoplay was silently blocked.
+
+  **Hotlinking risk:** the video `src` currently points directly at
+  `ambitious-beach-0ac119c03.7.azurestaticapps.net/videos/...mp4` — the
+  reference site's own hosting. That's fine for previewing, but is fragile
+  long-term (breaks if that site changes/removes the file) and you should
+  confirm you actually have the rights to use that specific video before
+  shipping it. Once cleared, download it and either add it to
+  `static/src/img/` (or a new `static/src/video/`) and ship it in the
+  module, or upload it to Odoo's own media library and point `src` at that
+  URL instead.
+- **v1.0.4** — Proactively fixed the one remaining unverified reference
+  flagged in the v1.0.1 note before it caused its own crash:
+  `views/layout.xml` called `t-call="website.language_selector"`, which
+  isn't the real template id. Checked against actual Odoo 18.0 source
+  (`addons/website/views/website_templates.xml`) and every one of Odoo's own
+  header variants (`template_header_default`, `template_header_mobile`,
+  etc.) calls `t-call="website.placeholder_header_language_selector"`
+  instead, setting `_btn_class`/`_dropdown_menu_class`. Updated to match.
+- **v1.0.3** — Fixed an install-time crash: `views/snippets_registry.xml`
+  targeted `//div[@id='snippet_structure']//div[hasclass('o_panel_body')]`,
+  which doesn't exist in Odoo 18
+  (`ValueError: Element '<xpath expr="...">' cannot be located in parent
+  view`). That guess was based on an older Odoo layout. Odoo 18 rebuilt the
+  block picker around a custom `<snippets id="snippet_structure">` element
+  with `<t t-snippet="module.xml_id" string="..." group="category"/>`
+  entries as direct children — no wrapper divs. This time the fix was
+  checked against the real Odoo 18.0 source
+  (`addons/website/views/snippets/snippets.xml` on the `18.0` branch)
+  instead of guessed from memory, so it should match your instance. Each of
+  the six blocks now also has a `group` (intro/content/contact_and_forms)
+  and `<keywords>` so they sort into the right category and are searchable
+  in the block picker, matching how Odoo's own snippets are registered.
+- **v1.0.2** — Fixed a Chrome DevTools "Issue": `@import url(...)` for Google
+  Fonts inside `theme.scss` was silently dropped by the browser because Odoo
+  concatenates every `web.assets_frontend` file into one bundle, so the
+  `@import` was no longer the first rule in the final stylesheet (CSS
+  requires `@import` to be first-in-file, or it's ignored — this didn't
+  break anything else, it just meant the custom fonts never loaded and the
+  page fell back to system fonts). Moved the Google Fonts URL out of the
+  SCSS and into `__manifest__.py`'s `web.assets_frontend` list directly —
+  Odoo emits external URLs in an asset list as a plain `<link
+  rel="stylesheet">` tag instead of trying to concatenate them, which isn't
+  subject to the same-file ordering rule.
+- **v1.0.1** — Fixed an install-time crash: `s_contact_split.xml` called a
+  `website.contactus_form` template that does not actually exist in Odoo 18
+  (`ValueError: View 'website.contactus_form' in website 1 not found`) — that
+  id was an unverified guess on my part, not something I confirmed against
+  Odoo 18 source. Replaced it with a self-contained form built directly on
+  Odoo's generic `website_form` mechanism (`<form action="/website/form/"
+  data-model_name="mail.mail">` with `name`/`email_from`/`phone`/`subject`/
+  `description` fields) — this is the same POST target and field-naming
+  convention Odoo's own default Contact Us page uses, and it doesn't depend
+  on calling into any core QWeb template by id, so it can't fail the same way.
+
+## If you hit another "not found" / "cannot be located in parent view" error
+As of v1.0.4, every core-template reference in this module
+(`website.placeholder_header_language_selector` in `views/layout.xml`,
+`//snippets[@id='snippet_structure']` in `views/snippets_registry.xml`) has
+been checked against the actual Odoo 18.0 source on GitHub
+(`odoo/odoo`, `18.0` branch), not just recalled from memory — the two
+earlier failures you hit (v1.0.1, v1.0.3) both came from guessing instead of
+verifying. If a new instance-specific error still turns up (e.g. you're on a
+18.0 point release with local patches, or a different template got
+reshuffled), paste the traceback back and it can be checked against the real
+source the same way rather than guessed at again.
+
+## Suggested next steps
+1. Drop in the real logo, hero video/image, brand colors and fonts.
+2. Build out `/about-us`, `/news` (ideally backed by the Website Blog app)
+   and a vendors/careers landing page, and confirm this theme's nav/footer
+   links against them.
+3. Wire the hero "play" button to a real video (YouTube/Vimeo URL or an
+   Odoo-hosted MP4) via the `data-oe-video-url` attribute described in
+   `static/src/js/theme.js`.
+4. Sanity-check the module in a real Odoo 18 instance (install, click
+   through every page, test the builder drag-and-drop) — this build was
+   authored and validated for XML well-formedness and SCSS/JS syntax
+   outside of a running Odoo instance, since one wasn't available in this
+   environment.

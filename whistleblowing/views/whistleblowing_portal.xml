@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Public Portal Template -->
+    <template id="portal_whistleblowing_form" name="Whistleblowing Report Form">
+        <t t-call="web.layout">
+            <div class="o_portal_layout">
+                <style>
+                    :root {
+                        --primary: #1B5E3F;
+                        --primary-light: #2A7D52;
+                        --primary-dark: #0D3B23;
+                        --accent: #D4AF37;
+                        --text-dark: #1A1A1A;
+                        --text-light: #FFFFFF;
+                        --bg-light: #F8F9F7;
+                        --border: #E0E0E0;
+                        --error: #E74C3C;
+                        --success: #27AE60;
+                    }
+
+                    /* Override Odoo defaults for better styling */
+                    .o_portal_layout {
+                        background: #FFFFFF !important;
+                    }
+
+                    .wb-header {
+                        background: linear-gradient(135deg, #0D3B23 0%, #1B5E3F 100%) !important;
+                        color: white !important;
+                        padding: 60px 20px !important;
+                        text-align: center !important;
+                        border-bottom: 4px solid #D4AF37 !important;
+                        margin-bottom: -40px !important;
+                    }
+
+                    .wb-header h1 {
+                        font-size: 2.5em !important;
+                        font-weight: 700 !important;
+                        margin-bottom: 15px !important;
+                        color: white !important;
+                    }
+
+                    .wb-header p {
+                        color: white !important;
+                    }
+
+                    .wb-form-card {
+                        background: white !important;
+                        border-radius: 8px !important;
+                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+                        max-width: 900px !important;
+                        margin: 40px auto !important;
+                    }
+
+                    .wb-form-header {
+                        background: #F8F9F7 !important;
+                        border-bottom: 1px solid #E0E0E0 !important;
+                        padding: 30px !important;
+                    }
+
+                    .wb-form-header h2 {
+                        color: #1B5E3F !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .wb-form-header p {
+                        color: #666 !important;
+                    }
+
+                    .wb-form-content {
+                        padding: 40px !important;
+                    }
+
+                    .wb-section {
+                        margin-bottom: 40px !important;
+                    }
+
+                    .wb-section-title {
+                        display: flex !important;
+                        align-items: center !important;
+                        margin-bottom: 20px !important;
+                        font-size: 1.15em !important;
+                        font-weight: 600 !important;
+                        color: #1B5E3F !important;
+                    }
+
+                    .wb-section-icon {
+                        width: 32px !important;
+                        height: 32px !important;
+                        background: #1B5E3F !important;
+                        color: white !important;
+                        border-radius: 50% !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        margin-right: 12px !important;
+                        font-weight: bold !important;
+                        font-size: 1.2em !important;
+                    }
+
+                    .required-indicator {
+                        color: #E74C3C !important;
+                    }
+
+                    .optional-indicator {
+                        color: #999 !important;
+                        font-size: 0.85em !important;
+                    }
+
+                    /* Form Controls Styling */
+                    .form-label {
+                        color: #1A1A1A !important;
+                        font-weight: 500 !important;
+                        margin-bottom: 8px !important;
+                        display: block !important;
+                    }
+
+                    .form-control {
+                        border: 1px solid #DDD !important;
+                        border-radius: 4px !important;
+                        padding: 10px 12px !important;
+                        font-size: 1em !important;
+                        transition: all 0.3s ease !important;
+                        background-color: #FFFFFF !important;
+                        color: #333 !important;
+                    }
+
+                    .form-control:focus {
+                        border-color: #1B5E3F !important;
+                        box-shadow: 0 0 0 0.2rem rgba(27, 94, 63, 0.25) !important;
+                        background-color: #FFFFFF !important;
+                    }
+
+                    .form-select {
+                        border: 1px solid #DDD !important;
+                        border-radius: 4px !important;
+                        padding: 10px 12px !important;
+                        font-size: 1em !important;
+                        background-color: #FFFFFF !important;
+                        color: #333 !important;
+                        cursor: pointer !important;
+                    }
+
+                    .form-select:focus {
+                        border-color: #1B5E3F !important;
+                        box-shadow: 0 0 0 0.2rem rgba(27, 94, 63, 0.25) !important;
+                        background-color: #FFFFFF !important;
+                    }
+
+                    .form-select option {
+                        background-color: #FFFFFF !important;
+                        color: #333 !important;
+                    }
+
+                    textarea.form-control {
+                        resize: vertical !important;
+                        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+                    }
+
+                    .form-check {
+                        display: flex !important;
+                        align-items: center !important;
+                        margin-bottom: 12px !important;
+                    }
+
+                    .form-check-input {
+                        width: 20px !important;
+                        height: 20px !important;
+                        margin-right: 10px !important;
+                        border: 1px solid #DDD !important;
+                        border-radius: 3px !important;
+                        cursor: pointer !important;
+                        flex-shrink: 0 !important;
+                    }
+
+                    .form-check-input:checked {
+                        background-color: #1B5E3F !important;
+                        border-color: #1B5E3F !important;
+                    }
+
+                    .form-check-label {
+                        margin-bottom: 0 !important;
+                        cursor: pointer !important;
+                        color: #333 !important;
+                    }
+
+                    .form-text.text-muted {
+                        color: #999 !important;
+                        font-size: 0.85em !important;
+                        display: block !important;
+                        margin-top: 5px !important;
+                    }
+
+                    .row {
+                        display: flex !important;
+                        flex-wrap: wrap !important;
+                        margin-right: -15px !important;
+                        margin-left: -15px !important;
+                    }
+
+                    .col-md-6 {
+                        flex: 0 0 50% !important;
+                        max-width: 50% !important;
+                        padding-right: 15px !important;
+                        padding-left: 15px !important;
+                    }
+
+                    .mb-3 {
+                        margin-bottom: 20px !important;
+                    }
+
+                    .d-flex {
+                        display: flex !important;
+                    }
+
+                    .gap-2 {
+                        gap: 12px !important;
+                    }
+
+                    .btn {
+                        border-radius: 4px !important;
+                        padding: 10px 24px !important;
+                        font-weight: 500 !important;
+                        cursor: pointer !important;
+                        transition: all 0.3s ease !important;
+                        border: none !important;
+                    }
+
+                    .btn-primary {
+                        background-color: #1B5E3F !important;
+                        color: white !important;
+                        border: 1px solid #1B5E3F !important;
+                    }
+
+                    .btn-primary:hover {
+                        background-color: #0D3B23 !important;
+                        border-color: #0D3B23 !important;
+                    }
+
+                    .btn-secondary {
+                        background-color: #999 !important;
+                        color: white !important;
+                        border: 1px solid #999 !important;
+                    }
+
+                    .btn-secondary:hover {
+                        background-color: #777 !important;
+                        border-color: #777 !important;
+                    }
+
+                    .wb-privacy-notice {
+                        background: rgba(27, 94, 63, 0.05) !important;
+                        border-left: 4px solid #1B5E3F !important;
+                        padding: 20px !important;
+                        margin: 30px 0 !important;
+                        border-radius: 4px !important;
+                    }
+
+                    .wb-privacy-notice h5 {
+                        color: #1B5E3F !important;
+                        margin-bottom: 15px !important;
+                    }
+
+                    .wb-privacy-notice ul {
+                        margin-left: 20px !important;
+                    }
+
+                    .wb-privacy-notice li {
+                        margin-bottom: 8px !important;
+                        color: #555 !important;
+                    }
+
+                    .wb-footer {
+                        background: #0D3B23 !important;
+                        color: white !important;
+                        text-align: center !important;
+                        padding: 40px 20px !important;
+                        margin-top: 60px !important;
+                    }
+
+                    .wb-footer h4 {
+                        color: white !important;
+                    }
+
+                    .wb-footer p {
+                        color: rgba(255, 255, 255, 0.9) !important;
+                    }
+
+                    /* Responsive adjustments */
+                    @media (max-width: 768px) {
+                        .col-md-6 {
+                            flex: 0 0 100% !important;
+                            max-width: 100% !important;
+                        }
+
+                        .wb-header h1 {
+                            font-size: 1.8em !important;
+                        }
+
+                        .wb-form-content {
+                            padding: 20px !important;
+                        }
+                    }
+                </style>
+
+                <div class="wb-header">
+                    <div>
+                        <h1>Whistleblowing Report</h1>
+                        <p style="font-size: 1.1em; opacity: 0.95; margin-bottom: 20px;">
+                            Confidential Incident Reporting
+                        </p>
+                        <p style="opacity: 0.85;">
+                            We are committed to maintaining the highest ethical standards. If you believe we are falling short of our commitments, we encourage you to speak up.
+                        </p>
+                        <div style="display: inline-block; background: rgba(255, 255, 255, 0.15); border-left: 3px solid #D4AF37; padding: 12px 20px; margin-top: 20px;">
+                            🔒 Secure &amp; Confidential | Anonymous Option Available
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wb-form-card">
+                    <div class="wb-form-header">
+                        <h2>Submit Your Report</h2>
+                        <p>All fields marked with <span class="required-indicator">*</span> are required</p>
+                    </div>
+
+                    <div class="wb-form-content">
+                        <form action="/whistleblowing/submit" method="post" class="form-horizontal" enctype="multipart/form-data">
+                            <!-- Section 1: Report Type -->
+                            <div class="wb-section">
+                                <div class="wb-section-title">
+                                    <div class="wb-section-icon">?</div>
+                                    Report Type
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_anonymous" id="isAnonymous" value="1" checked="checked" class="form-check-input" />
+                                    <label for="isAnonymous" class="form-check-label">
+                                        <strong>Submit Anonymously</strong>
+                                        <span class="optional-indicator">(recommended for maximum protection)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Reporter Info (Optional) -->
+                            <div class="wb-section" id="reporterSection" style="display: none;">
+                                <div class="wb-section-title">
+                                    <div class="wb-section-icon">👤</div>
+                                    Your Information
+                                    <span class="optional-indicator">(optional)</span>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="reporterName" class="form-label">Name</label>
+                                        <input type="text" name="reporter_name" id="reporterName" class="form-control" placeholder="Your full name" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="reporterPhone" class="form-label">Mobile Number</label>
+                                        <input type="tel" name="reporter_phone" id="reporterPhone" class="form-control" placeholder="+966 (XX) XXXX-XXXX" />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="reporterEmail" class="form-label">Email Address</label>
+                                    <input type="email" name="reporter_email" id="reporterEmail" class="form-control" placeholder="your.email@example.com" />
+                                </div>
+                                <p style="font-size: 0.85em; color: #999;">
+                                    If you provide your contact information, compliance officers may reach out to clarify details. Your information will remain confidential.
+                                </p>
+                            </div>
+
+                            <!-- Section 3: Incident Details -->
+                            <div class="wb-section">
+                                <div class="wb-section-title">
+                                    <div class="wb-section-icon">📋</div>
+                                    Incident Details
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="dateIncident" class="form-label">Date of Incident <span class="required-indicator">*</span></label>
+                                        <input type="date" name="date_incident" id="dateIncident" class="form-control" required="required" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="location" class="form-label">Location <span class="required-indicator">*</span></label>
+                                        <input type="text" name="location" id="location" class="form-control" placeholder="Where did this occur?" required="required" />
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="category" class="form-label">Incident Category <span class="required-indicator">*</span></label>
+                                        <select name="category_id" id="category" class="form-select" required="required">
+                                            <option value="">-- Select Category --</option>
+                                            <t t-foreach="categories" t-as="cat">
+                                                <option t-att-value="cat.id" t-out="cat.name"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="partyType" class="form-label">Parties Involved <span class="required-indicator">*</span></label>
+                                        <select name="party_type_ids" id="partyType" class="form-select" multiple="multiple" required="required">
+                                            <option value="">-- Select Type(s) --</option>
+                                            <t t-foreach="party_types" t-as="pt">
+                                                <option t-att-value="pt.id" t-out="pt.name"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 4: Incident Description -->
+                            <div class="wb-section">
+                                <div class="wb-section-title">
+                                    <div class="wb-section-icon">📝</div>
+                                    Describe the Incident
+                                </div>
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Incident Details <span class="required-indicator">*</span></label>
+                                    <textarea name="description" id="description" class="form-control" rows="6" placeholder="Please provide comprehensive details:&#10;• WHO committed the violation?&#10;• WHAT was the violation?&#10;• WHEN did it occur?&#10;• WHERE did it occur?&#10;• HOW can it be proven?" required="required"></textarea>
+                                    <small class="form-text text-muted">Be as specific and factual as possible. Include dates, times, locations, and any documentation.</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="individuals" class="form-label">Individuals Present</label>
+                                    <input type="text" name="individuals_present" id="individuals" class="form-control" placeholder="Names of people involved or who witnessed the incident" />
+                                </div>
+                            </div>
+
+                            <!-- Section 5: Evidence -->
+                            <div class="wb-section">
+                                <div class="wb-section-title">
+                                    <div class="wb-section-icon">📎</div>
+                                    Supporting Evidence
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" name="has_evidence" id="hasEvidence" value="1" class="form-check-input" />
+                                    <label for="hasEvidence" class="form-check-label">
+                                        I have attachments (emails, documents, screenshots, etc.)
+                                    </label>
+                                </div>
+                                <div id="fileUploadSection" style="display: none;">
+                                    <div class="mb-3">
+                                        <label for="evidence" class="form-label">Upload Files</label>
+                                        <input type="file" name="evidence" id="evidence" class="form-control" multiple="multiple" />
+                                        <small class="form-text text-muted">PDF, JPG, PNG, DOCX up to 10MB each</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Privacy Notice -->
+                            <div class="wb-privacy-notice">
+                                <h5>🔒 Privacy &amp; Confidentiality</h5>
+                                <p><strong>Your report will be:</strong></p>
+                                <ul>
+                                    <li>Treated as strictly confidential</li>
+                                    <li>Reviewed only by authorized compliance officers</li>
+                                    <li>Protected from unauthorized access</li>
+                                    <li>Investigated thoroughly and impartially</li>
+                                </ul>
+                                <p style="margin-top: 12px;"><strong>Good Faith Reports:</strong> Reports made in good faith are protected from retaliation, even if the facts are later determined to be mistaken.</p>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary" style="background: #1B5E3F; border-color: #1B5E3F; flex: 1;">
+                                    Submit Report
+                                </button>
+                                <button type="reset" class="btn btn-secondary" style="flex: 1;">Clear Form</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="wb-footer">
+                    <h4>Questions or Need Help?</h4>
+                    <p>If you have questions about this reporting system, please contact your Compliance Officer or HR Department.</p>
+                    <p style="margin-top: 20px; opacity: 0.9;">Thank you for maintaining our commitment to integrity and ethical excellence.</p>
+                    <p style="margin-top: 10px; opacity: 0.8;">© 2026 Ejad Tech. All reports are confidential.</p>
+                </div>
+
+                <script>
+                    document.getElementById('isAnonymous').addEventListener('change', function() {
+                        const section = document.getElementById('reporterSection');
+                        if (this.checked) {
+                            section.style.display = 'none';
+                            document.getElementById('reporterName').value = '';
+                            document.getElementById('reporterPhone').value = '';
+                            document.getElementById('reporterEmail').value = '';
+                        } else {
+                            section.style.display = 'block';
+                        }
+                    });
+
+                    document.getElementById('hasEvidence').addEventListener('change', function() {
+                        document.getElementById('fileUploadSection').style.display = this.checked ? 'block' : 'none';
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+
+    <!-- Success Page -->
+    <template id="portal_report_success" name="Report Submitted Successfully">
+        <t t-call="web.layout">
+            <div class="o_portal_layout">
+                <style>
+                    .success-container {
+                        max-width: 600px !important;
+                        margin: 60px auto !important;
+                        text-align: center !important;
+                        padding: 40px !important;
+                        background: white !important;
+                        border-radius: 8px !important;
+                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+                    }
+
+                    .success-icon {
+                        font-size: 4em !important;
+                        margin-bottom: 20px !important;
+                    }
+
+                    .success-container h2 {
+                        color: #27AE60 !important;
+                        font-size: 2em !important;
+                        margin-bottom: 15px !important;
+                    }
+
+                    .success-container p {
+                        color: #666 !important;
+                        margin-bottom: 20px !important;
+                        line-height: 1.6 !important;
+                    }
+
+                    .reference-box {
+                        background: #F8F9F7 !important;
+                        border-left: 4px solid #1B5E3F !important;
+                        padding: 20px !important;
+                        margin: 30px 0 !important;
+                        text-align: left !important;
+                        border-radius: 4px !important;
+                    }
+
+                    .reference-box label {
+                        color: #666 !important;
+                        font-size: 0.9em !important;
+                        display: block !important;
+                        margin-bottom: 5px !important;
+                    }
+
+                    .reference-box code {
+                        font-size: 1.2em !important;
+                        color: #1B5E3F !important;
+                        font-weight: bold !important;
+                    }
+
+                    .btn {
+                        border-radius: 4px !important;
+                        padding: 10px 24px !important;
+                        font-weight: 500 !important;
+                        cursor: pointer !important;
+                        transition: all 0.3s ease !important;
+                        border: none !important;
+                    }
+
+                    .btn-primary {
+                        background-color: #1B5E3F !important;
+                        color: white !important;
+                        border: 1px solid #1B5E3F !important;
+                    }
+
+                    .btn-primary:hover {
+                        background-color: #0D3B23 !important;
+                        border-color: #0D3B23 !important;
+                    }
+                </style>
+
+                <div class="success-container">
+                    <div class="success-icon">✓</div>
+                    <h2>Report Submitted Successfully</h2>
+                    <p>
+                        Thank you for your integrity and commitment to ethical excellence.
+                        Your report has been received and will be treated with the utmost confidentiality.
+                    </p>
+
+                    <div class="reference-box">
+                        <label>Your Report Reference Number:</label>
+                        <code t-out="reference"></code>
+                        <p style="margin-top: 10px; font-size: 0.9em; color: #999;">
+                            Keep this number for your records.
+                        </p>
+                    </div>
+
+                    <p style="font-size: 0.95em; color: #555;">
+                        A compliance officer will review your report. If you provided your contact information,
+                        you may be contacted for follow-up questions. Your identity is protected if you submitted anonymously.
+                    </p>
+
+                    <a href="/" class="btn btn-primary" style="background: #1B5E3F; border-color: #1B5E3F; margin-top: 20px;">
+                        Return to Home
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Error Page -->
+    <template id="portal_report_error" name="Report Submission Error">
+        <t t-call="web.layout">
+            <div class="o_portal_layout">
+                <style>
+                    .error-container {
+                        max-width: 600px !important;
+                        margin: 60px auto !important;
+                        text-align: center !important;
+                        padding: 40px !important;
+                        background: white !important;
+                        border-radius: 8px !important;
+                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+                    }
+
+                    .error-icon {
+                        font-size: 4em !important;
+                        color: #E74C3C !important;
+                        margin-bottom: 20px !important;
+                    }
+
+                    .error-container h2 {
+                        color: #E74C3C !important;
+                        font-size: 2em !important;
+                        margin-bottom: 15px !important;
+                    }
+
+                    .error-container p {
+                        color: #666 !important;
+                        margin-bottom: 20px !important;
+                    }
+
+                    .error-box {
+                        background: rgba(231, 76, 60, 0.1) !important;
+                        border-left: 4px solid #E74C3C !important;
+                        padding: 20px !important;
+                        margin: 30px 0 !important;
+                        text-align: left !important;
+                        border-radius: 4px !important;
+                        color: #666 !important;
+                    }
+                </style>
+
+                <div class="error-container">
+                    <div class="error-icon">⚠</div>
+                    <h2>Error Submitting Report</h2>
+                    <p>
+                        We encountered an issue while processing your report. Please try again or contact support.
+                    </p>
+
+                    <div class="error-box">
+                        <strong>Error Details:</strong>
+                        <p t-out="error_message" style="margin-top: 10px;"></p>
+                    </div>
+
+                    <p>
+                        If the problem persists, please contact your Compliance Officer or IT Support.
+                    </p>
+
+                    <a href="/whistleblowing/report" class="btn btn-primary" style="background: #1B5E3F; border-color: #1B5E3F; margin-top: 20px;">
+                        Back to Form
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

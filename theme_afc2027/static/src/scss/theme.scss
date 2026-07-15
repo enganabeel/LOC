@@ -1,0 +1,419 @@
+// ============================================================================
+// theme_afc2027 — frontend stylesheet
+// Loaded in web.assets_frontend, after Bootstrap/Odoo core CSS compiles.
+//
+// NOTE: the Google Fonts stylesheet is NOT @import-ed here. Odoo
+// concatenates every file in web.assets_frontend into one bundle, so an
+// @import placed inside this file is no longer "first in the stylesheet" by
+// the time the browser sees the final bundle — CSS requires @import to be
+// the very first rule, so the browser silently drops it. Instead the font
+// stylesheet URL is listed as its own entry in __manifest__.py's
+// web.assets_frontend list, which Odoo emits as a plain
+// <link rel="stylesheet"> tag (see __manifest__.py).
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// Header / navigation
+// ----------------------------------------------------------------------------
+.o_header_afc2027 {
+    transition: background-color .25s ease, box-shadow .25s ease;
+    background-color: transparent;
+
+    .navbar-brand img {
+        max-height: 44px;
+        transition: max-height .25s ease;
+    }
+
+    .nav-link {
+        font-family: $font-family-headings;
+        font-weight: 600;
+        font-size: .95rem;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        color: $afc-color-white;
+        padding: .5rem 1rem !important;
+
+        &:hover, &:focus {
+            color: $afc-color-accent;
+        }
+    }
+
+    &.o_header_afc2027_scrolled {
+        background-color: $afc-color-primary-dk;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+
+        .navbar-brand img {
+            max-height: 34px;
+        }
+    }
+
+    .o_afc_lang_switcher {
+        .btn {
+            border: 1px solid rgba($afc-color-white, .4);
+            color: $afc-color-white;
+            font-size: .85rem;
+            text-transform: uppercase;
+        }
+    }
+}
+
+// Pages need top padding equal to the fixed header height since the header
+// overlays the hero by design (transparent-until-scroll pattern).
+.o_afc_has_overlay_header {
+    main {
+        margin-top: -76px;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// s_hero_video — full-bleed hero with background image/video + play button
+// ----------------------------------------------------------------------------
+.s_afc_hero_video {
+    position: relative;
+    min-height: 640px;
+    display: flex;
+    align-items: center;
+    background-color: $afc-color-primary-dk;
+    background-size: cover;
+    background-position: center;
+    color: $afc-color-white;
+    overflow: hidden;
+
+    // Full-bleed background video (added when a real hero video is wired
+    // up — see s_hero_video.xml). Sits behind the gradient overlay and the
+    // text; the section's background-image (set inline) shows through as
+    // an instant-paint placeholder until the video has loaded/starts
+    // playing, then stays as a fallback if the <video> element is removed.
+    .hero-video-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(7, 42, 32, .75) 0%, rgba(7, 42, 32, .35) 45%, rgba(7, 42, 32, .85) 100%);
+        z-index: 1;
+    }
+
+    .container {
+        position: relative;
+        z-index: 2;
+    }
+
+    .s_afc_hero_eyebrow {
+        display: inline-block;
+        font-family: $font-family-headings;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        font-size: .8rem;
+        color: $afc-color-accent;
+        margin-bottom: 1rem;
+    }
+
+    h1 {
+        font-family: $font-family-headings;
+        font-weight: 800;
+        font-size: clamp(2rem, 4vw, 3.25rem);
+        line-height: 1.15;
+        max-width: 44rem;
+    }
+
+    .lead {
+        max-width: 38rem;
+        opacity: .9;
+    }
+
+    .s_afc_play_btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: rgba($afc-color-white, .15);
+        border: 2px solid rgba($afc-color-white, .6);
+        color: $afc-color-white;
+        font-size: 1.5rem;
+        transition: transform .2s ease, background-color .2s ease;
+
+        &:hover {
+            background-color: $afc-color-accent;
+            border-color: $afc-color-accent;
+            color: $afc-color-ink;
+            transform: scale(1.06);
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// s_who_we_are — mission statement split section
+// ----------------------------------------------------------------------------
+.s_afc_who_we_are {
+    background-color: $afc-color-white;
+    padding: 5rem 0;
+
+    .s_afc_section_label {
+        font-family: $font-family-headings;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        font-size: .8rem;
+        color: $afc-color-primary;
+        margin-bottom: .75rem;
+    }
+
+    h2 {
+        font-family: $font-family-headings;
+        font-weight: 800;
+        color: $afc-color-ink;
+    }
+
+    .s_afc_divider {
+        width: 56px;
+        height: 4px;
+        background-color: $afc-color-accent;
+        margin: 1.25rem 0 1.5rem;
+    }
+
+    .row.align-items-center img {
+        border-radius: $border-radius-lg;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// s_news_carousel — latest news cards
+// ----------------------------------------------------------------------------
+.s_afc_news {
+    background-color: $afc-color-paper;
+    padding: 5rem 0;
+
+    .s_afc_news_card {
+        display: block;
+        background-color: $afc-color-white;
+        border-radius: $border-radius-lg;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .06);
+        transition: transform .2s ease, box-shadow .2s ease;
+        height: 100%;
+        text-decoration: none;
+        color: inherit;
+
+        &:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .12);
+        }
+
+        .s_afc_news_img {
+            aspect-ratio: 16 / 10;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .s_afc_news_body {
+            padding: 1.25rem 1.4rem 1.5rem;
+        }
+
+        .s_afc_news_date {
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: $afc-color-primary;
+        }
+
+        h5 {
+            font-family: $font-family-headings;
+            font-weight: 700;
+            margin: .5rem 0 0;
+            color: $afc-color-ink;
+        }
+    }
+
+    .carousel-control-prev, .carousel-control-next {
+        width: 44px;
+        height: 44px;
+        top: 50%;
+        transform: translateY(-50%);
+        background-color: $afc-color-primary;
+        border-radius: 50%;
+        opacity: .9;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// s_vendors — partners / suppliers band
+// ----------------------------------------------------------------------------
+.s_afc_vendors {
+    background-color: $afc-color-primary-dk;
+    color: $afc-color-white;
+    padding: 4.5rem 0;
+    text-align: center;
+
+    h2 {
+        font-family: $font-family-headings;
+        font-weight: 800;
+    }
+
+    p.lead {
+        max-width: 42rem;
+        margin: 0 auto 2rem;
+        opacity: .85;
+    }
+
+    .btn-afc-outline {
+        border: 2px solid $afc-color-accent;
+        color: $afc-color-accent;
+        font-family: $font-family-headings;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        padding: .65rem 1.75rem;
+
+        &:hover {
+            background-color: $afc-color-accent;
+            color: $afc-color-ink;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// s_careers_cta — careers call-to-action banner
+// ----------------------------------------------------------------------------
+.s_afc_careers {
+    background: linear-gradient(120deg, $afc-color-primary 0%, $afc-color-primary-dk 100%);
+    color: $afc-color-white;
+    border-radius: $border-radius-lg;
+    padding: 3.5rem;
+
+    h3 {
+        font-family: $font-family-headings;
+        font-weight: 800;
+    }
+
+    .btn-afc-solid {
+        background-color: $afc-color-accent;
+        color: $afc-color-ink;
+        font-family: $font-family-headings;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border: none;
+        padding: .75rem 2rem;
+
+        &:hover {
+            background-color: darken($afc-color-accent, 8%);
+            color: $afc-color-ink;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// s_contact_split — contact form + location details
+// ----------------------------------------------------------------------------
+.s_afc_contact {
+    padding: 5rem 0;
+
+    .s_afc_contact_info {
+        background-color: $afc-color-primary;
+        color: $afc-color-white;
+        border-radius: $border-radius-lg;
+        padding: 2.5rem;
+        height: 100%;
+
+        .s_afc_contact_item {
+            display: flex;
+            gap: .85rem;
+            margin-bottom: 1.25rem;
+
+            i {
+                color: $afc-color-accent;
+                margin-top: .2rem;
+            }
+        }
+
+        .s_afc_social_row a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba($afc-color-white, .12);
+            color: $afc-color-white;
+            margin-right: .5rem;
+
+            &:hover {
+                background-color: $afc-color-accent;
+                color: $afc-color-ink;
+            }
+        }
+    }
+
+    form .form-control {
+        border-radius: $border-radius;
+        border-color: rgba($afc-color-ink, .15);
+    }
+
+    .btn-afc-solid {
+        background-color: $afc-color-primary;
+        color: $afc-color-white;
+        font-family: $font-family-headings;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border: none;
+        padding: .7rem 2rem;
+
+        &:hover {
+            background-color: $afc-color-primary-dk;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Footer
+// ----------------------------------------------------------------------------
+.o_footer_afc2027 {
+    background-color: $afc-color-ink;
+    color: rgba($afc-color-white, .75);
+    padding: 3.5rem 0 1.5rem;
+
+    a {
+        color: rgba($afc-color-white, .75);
+
+        &:hover {
+            color: $afc-color-accent;
+        }
+    }
+
+    .o_afc_footer_social a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba($afc-color-white, .08);
+        margin-right: .5rem;
+
+        &:hover {
+            background-color: $afc-color-accent;
+            color: $afc-color-ink;
+        }
+    }
+
+    .o_afc_footer_legal {
+        border-top: 1px solid rgba($afc-color-white, .1);
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        font-size: .85rem;
+    }
+}
