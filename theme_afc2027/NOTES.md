@@ -64,6 +64,18 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.7** — Fixed a crash when the "News Carousel" block is previewed
+  from the website builder's block picker (dragging/hovering it in the
+  "Add Building Block" panel): `AttributeError: 'Request' object has no
+  attribute 'website'` in `theme_afc2027.s_news_carousel`. That preview path
+  renders the template through `ir.ui.view.render_public_asset`, a
+  lightweight RPC context where `request.website` isn't populated the way
+  it is on a normal page render, so calling `request.website.website_domain()`
+  raised. Replaced it with `request.env['website'].get_current_website()
+  .website_domain()`, which resolves the current website itself and is
+  explicitly written to tolerate a missing/partial `request` (confirmed
+  against `get_current_website()` in `addons/website/models/website.py`),
+  so it works in both normal page renders and this preview context.
 - **v1.0.6** — Made the News Carousel dynamic. Added a `website_blog`
   dependency (`__manifest__.py`) and rewired
   `views/snippets/s_news_carousel.xml` to query real `blog.post` records
