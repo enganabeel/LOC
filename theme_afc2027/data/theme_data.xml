@@ -15,7 +15,7 @@
 
     <record id="menu_afc2027_news" model="website.menu">
         <field name="name">News</field>
-        <field name="url">/news</field>
+        <field name="url">/blog</field>
         <field name="parent_id" ref="website.main_menu"/>
         <field name="sequence">20</field>
     </record>

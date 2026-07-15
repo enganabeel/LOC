@@ -37,10 +37,10 @@ Because the reference site could only be read as rendered text/markdown
 - **Nav/footer links**: `/about-us`, `/news`, careers portal, vendors page
   etc. are placeholder URLs (`data/theme_data.xml`, `views/layout.xml`).
   Point them at your real pages once built.
-- **News carousel**: currently renders 3 static placeholder cards. To make
-  it dynamic, swap the `t-foreach="3"` dummy loop in
-  `views/snippets/s_news_carousel.xml` for a loop over your actual news/blog
-  records (e.g. `website_blog` posts) once that app/content is in place.
+- **News carousel**: now dynamic (see Changelog v1.0.6) — it pulls real
+  `blog.post` records once the Website Blog app has content. Until you
+  publish your first post it still shows 3 static placeholder cards so the
+  section never renders empty.
 
 ## Structural note — header/footer
 Odoo's stock header/footer are swappable "template options" built from
@@ -64,6 +64,31 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.6** — Made the News Carousel dynamic. Added a `website_blog`
+  dependency (`__manifest__.py`) and rewired
+  `views/snippets/s_news_carousel.xml` to query real `blog.post` records
+  instead of always showing 3 static dummy cards:
+  - Domain: `request.website.website_domain() + [('post_date', '<=',
+    datetime.datetime.now())]`, `order='post_date desc', limit=9` — the same
+    base domain/ordering pattern `website_blog`'s own controller uses
+    (`addons/website_blog/controllers/main.py`), so unpublished/future posts
+    are hidden from regular visitors but still previewable by website
+    editors, and posts are scoped to the current website in a multi-website
+    setup. No `sudo()` is used, so normal record-rule visibility applies.
+  - Posts are chunked into groups of 3 (`range(0, len(posts), 3)`) so each
+    group becomes one `carousel-item` slide, matching the existing 3-card
+    layout; the prev/next arrows now only render when there are more than 3
+    posts (nothing to slide to otherwise).
+  - Cover image: parses `json.loads(post.cover_properties)` and reads the
+    `background-image` key (the same field/format `website_blog`'s own
+    templates use for a post's cover), falling back to the theme's existing
+    `news-placeholder.jpg` when a post has no cover set or the JSON value is
+    the field's default `"none"`.
+  - If the Blog app has no posts yet (fresh install), the section falls back
+    to the original 3 static placeholder cards so it never renders empty.
+  - Updated the carousel's "View all news" button and the top-nav "News"
+    menu entry (`data/theme_data.xml`) from the placeholder `/news` URL to
+    the real `/blog` route now that it's backed by actual content.
 - **v1.0.5** — Wired up a real full-bleed background video for the hero,
   matching a screenshot of the actual reference site (aerial city footage,
   centered white headline, plain circular play button below it, no inline

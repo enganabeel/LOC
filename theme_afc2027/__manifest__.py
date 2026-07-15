@@ -27,12 +27,12 @@ NOTE: Brand colors, fonts and imagery in this build are placeholders
 approximated from a reference site and MUST be replaced with the real
 brand kit (see NOTES.md in the module root) before going live.
 """,
-    'version': '18.0.1.0.5',
+    'version': '18.0.1.0.6',
     'category': 'Theme/Corporate',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
     'license': 'LGPL-3',
-    'depends': ['website'],
+    'depends': ['website', 'website_blog'],
     'data': [
         'views/snippets/s_hero_video.xml',
         'views/snippets/s_who_we_are.xml',
