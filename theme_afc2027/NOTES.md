@@ -64,6 +64,26 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.8** — Fixed the header/menu bar not appearing at all. Two stacked
+  CSS problems:
+  - The header had no `z-index`, and since the hero section is a positioned
+    element that comes *after* the header in the DOM, the hero painted on
+    top of it — the navbar was rendered but completely buried under the
+    hero video/overlay. `.o_header_afc2027` now gets `z-index: 1030`
+    (Bootstrap's `$zindex-fixed`).
+  - The header was `position-absolute`, so it scrolled away with the page
+    and the JS "transparent → solid on scroll" behaviour
+    (`Afc2027HeaderScroll` in `theme.js`) could never be seen. Switched the
+    markup to Bootstrap's `fixed-top` (`views/layout.xml`), which is what
+    the transparent-until-scroll pattern needs.
+  - Follow-on: the old `.o_afc_has_overlay_header main { margin-top: -76px }`
+    rule was dead code (that class sits on the hero *section*, which is
+    inside `main`, so the selector never matched anything). Replaced it with
+    the inverse guard it was trying to be: on pages that do NOT start with
+    the dark hero, `#wrapwrap:not(:has(.o_afc_has_overlay_header))` gives
+    the fixed header a solid brand background (white nav links would
+    otherwise be invisible on light pages) and pads `main` down 76px so the
+    header doesn't cover the top of the content.
 - **v1.0.7** — Fixed a crash when the "News Carousel" block is previewed
   from the website builder's block picker (dragging/hovering it in the
   "Add Building Block" panel): `AttributeError: 'Request' object has no

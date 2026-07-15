@@ -18,6 +18,10 @@
 .o_header_afc2027 {
     transition: background-color .25s ease, box-shadow .25s ease;
     background-color: transparent;
+    // The hero (and any positioned section) comes after the header in the
+    // DOM, so without an explicit z-index the header paints *behind* page
+    // content and the menu is invisible. 1030 = Bootstrap's $zindex-fixed.
+    z-index: 1030;
 
     .navbar-brand img {
         max-height: 44px;
@@ -57,11 +61,18 @@
     }
 }
 
-// Pages need top padding equal to the fixed header height since the header
-// overlays the hero by design (transparent-until-scroll pattern).
-.o_afc_has_overlay_header {
+// The fixed header is transparent by design over the hero
+// (transparent-until-scroll pattern). On pages that do NOT start with a
+// dark hero (.o_afc_has_overlay_header), a transparent header with white
+// links would be unreadable and would cover the top of the content — give
+// those pages a solid header and push the content down below it.
+#wrapwrap:not(:has(.o_afc_has_overlay_header)) {
+    .o_header_afc2027 {
+        background-color: $afc-color-primary-dk;
+    }
+
     main {
-        margin-top: -76px;
+        padding-top: 76px;
     }
 }
 
