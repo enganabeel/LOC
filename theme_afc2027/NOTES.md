@@ -64,29 +64,6 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
-- **v1.0.11** — Restyled the header/menu bar to match the reference design
-  (`views/layout.xml` + `theme.scss`):
-  - Added a wordmark next to the logo ("The Local Organizing Committee for
-    the AFC Asian Cup Saudi Arabia 2027™", hidden below `md` to avoid
-    crowding on mobile), styled in the brand heading font, bold, white.
-    **The logo image itself is still the theme's gold placeholder square**
-    (`logo-light.svg`) — swap in the real crest/emblem file when you have
-    it; the layout doesn't need to change, only that file's contents.
-  - Nav links: dropped the all-caps styling (the reference uses normal
-    case) and added an active-page underline — the link is marked `active`
-    when the current request path starts with that menu item's URL, so
-    e.g. "Media Center" gets the underline while browsing `/blog` or any
-    blog post under it.
-  - Language switcher button is now a full pill (`border-radius: 50rem`)
-    matching the "EN ⌄" control in the reference; its dropdown caret is
-    Bootstrap's built-in `dropdown-toggle` arrow (unchanged).
-  - Menu item labels/links themselves were intentionally left as they are
-    today (About Us, Media Center, Visit, Careers in
-    `data/theme_data.xml`) — only the header's visual design changed, not
-    its content. Rename/add menu entries in Website > Site > Menu Editor
-    (or that data file) if you want the exact "About us / Media Center /
-    Events & Projects / Opportunities / Visit Ahlan" set from the
-    reference.
 - **v1.0.10** — Restyled the blog pages (/blog) as a "Media Center", matching
   the reference site's design (`views/pages/blog.xml` + new SCSS in
   `theme.scss`):
