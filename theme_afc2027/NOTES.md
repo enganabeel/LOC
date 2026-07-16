@@ -27,10 +27,10 @@ Because the reference site could only be read as rendered text/markdown
   national sporting-event site. Swap the 6 hex values at the top of that
   file (or via Website > Configuration > Theme once installed) for the real
   brand kit.
-- **Fonts**: Montserrat (headings) + Inter (body) via Google Fonts, picked
-  as a plausible sporty/corporate pairing. Replace the `@import` in
-  `theme.scss` and the font names in `primary_variables.scss` once you have
-  the actual brand fonts.
+- **Fonts**: Barlow Condensed (headings — real brand font, per v1.0.9) +
+  Inter (body, still a placeholder pairing) via Google Fonts. To change
+  either, edit the fonts URL in `__manifest__.py` and the font variables in
+  `primary_variables.scss`.
 - **Images**: `static/src/img/hero-bg.jpg`, `stadium-night.jpg`,
   `news-placeholder.jpg`, and `logo-light.svg` are all generated
   placeholders (solid color + label). Replace with real assets.
@@ -64,6 +64,19 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.9** — Switched the heading font to the brand's Barlow Condensed:
+  - Replaced Montserrat with Barlow Condensed (weights 400–800) in the
+    Google Fonts `<link>` (`__manifest__.py`); Inter stays for body copy.
+  - `$font-family-headings` and the Odoo font-picker config
+    (`$o-theme-font-configs`) now use
+    `'Barlow Condensed', 'Barlow Condensed Fallback', 'Arial Narrow',
+    sans-serif` — the "Fallback" name matches the reference site's stack,
+    and Arial Narrow is the closest common condensed system face while the
+    webfont loads.
+  - Also set Bootstrap's `$headings-font-family` (previously unset), so
+    every h1–h6 site-wide gets the brand font — including headings rendered
+    by other Odoo apps such as blog post titles on `/blog` — not just this
+    theme's own snippets, which reference `$font-family-headings` directly.
 - **v1.0.8** — Fixed the header/menu bar not appearing at all. Two stacked
   CSS problems:
   - The header had no `z-index`, and since the hero section is a positioned
