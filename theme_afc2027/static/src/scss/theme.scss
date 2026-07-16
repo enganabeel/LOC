@@ -23,22 +23,44 @@
     // content and the menu is invisible. 1030 = Bootstrap's $zindex-fixed.
     z-index: 1030;
 
-    .navbar-brand img {
+    .o_afc_brand_logo {
         max-height: 44px;
         transition: max-height .25s ease;
+    }
+
+    .o_afc_brand_text {
+        font-family: $font-family-headings;
+        font-weight: 700;
+        font-size: 1.05rem;
+        line-height: 1.2;
+        color: $afc-color-white;
+        max-width: 24rem;
     }
 
     .nav-link {
         font-family: $font-family-headings;
         font-weight: 600;
-        font-size: .95rem;
-        letter-spacing: .02em;
-        text-transform: uppercase;
+        font-size: 1rem;
         color: $afc-color-white;
-        padding: .5rem 1rem !important;
+        padding: .5rem 1rem .65rem !important;
+        position: relative;
 
         &:hover, &:focus {
             color: $afc-color-accent;
+        }
+
+        &.active {
+            color: $afc-color-white;
+
+            &::after {
+                content: '';
+                position: absolute;
+                left: 1rem;
+                right: 1rem;
+                bottom: .1rem;
+                height: 2px;
+                background-color: rgba($afc-color-white, .55);
+            }
         }
     }
 
@@ -46,7 +68,7 @@
         background-color: $afc-color-primary-dk;
         box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
 
-        .navbar-brand img {
+        .o_afc_brand_logo {
             max-height: 34px;
         }
     }
@@ -54,9 +76,11 @@
     .o_afc_lang_switcher {
         .btn {
             border: 1px solid rgba($afc-color-white, .4);
+            border-radius: 50rem;
             color: $afc-color-white;
             font-size: .85rem;
-            text-transform: uppercase;
+            font-weight: 600;
+            padding: .35rem 1rem;
         }
     }
 }
