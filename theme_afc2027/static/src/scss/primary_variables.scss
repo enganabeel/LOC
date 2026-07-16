@@ -40,15 +40,15 @@ $light:     $afc-color-paper;
 $body-color: $afc-color-ink;
 
 // ---- Typography -------------------------------------------------------
-// Placeholder font stack: a geometric sans for headings (sporty, confident)
-// and a humanist sans for body copy (readable at small sizes, good Arabic
-// pairing potential if a matching Arabic web font is added later).
-// Replace the Google Fonts import in theme.scss + these names once the real
-// brand fonts are known.
+// Brand heading font: Barlow Condensed (loaded via the Google Fonts link in
+// __manifest__.py). "Barlow Condensed Fallback" is kept in the stack for
+// parity with the reference site's font naming; 'Arial Narrow' is the
+// closest widely-installed condensed system face while the webfont loads.
+// Body copy stays on Inter.
 $o-theme-font-configs: (
-  'Montserrat': (
-    'family': ('Montserrat', sans-serif),
-    'url': 'Montserrat:400,500,600,700,800',
+  'Barlow Condensed': (
+    'family': ('Barlow Condensed', 'Barlow Condensed Fallback', 'Arial Narrow', sans-serif),
+    'url': 'Barlow+Condensed:400,500,600,700,800',
   ),
   'Inter': (
     'family': ('Inter', sans-serif),
@@ -56,9 +56,15 @@ $o-theme-font-configs: (
   ),
 );
 
-$font-family-headings: 'Montserrat', sans-serif;
+$font-family-headings: 'Barlow Condensed', 'Barlow Condensed Fallback', 'Arial Narrow', sans-serif;
 $font-family-base: 'Inter', sans-serif;
 $headings-font-weight: 700;
+
+// Bootstrap's own headings variable so ALL h1–h6 site-wide pick up the
+// brand font — including pages rendered by other Odoo apps (blog post
+// titles on /blog, etc.), not just this theme's own snippets (which use
+// $font-family-headings directly in theme.scss).
+$headings-font-family: $font-family-headings;
 
 // ---- Structure --------------------------------------------------------
 $o-theme-h1-font-size: 3rem;
