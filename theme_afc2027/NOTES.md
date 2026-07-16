@@ -64,6 +64,37 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.10** — Restyled the blog pages (/blog) as a "Media Center", matching
+  the reference site's design (`views/pages/blog.xml` + new SCSS in
+  `theme.scss`):
+  - Dark-green patterned page banner titled "Media Center" (uses the
+    theme's existing `pattern.png`), inserted above the standard blog top
+    area via `website_blog.blog_post_short`.
+  - Deactivated `website_blog.opt_blog_cover_post` (the stock "Top banner —
+    Name / Latest Post" customize option) so the blog's own name/cover row
+    doesn't render twice under the new banner. Note: updating the
+    `website_blog` module itself may re-activate that option; if a
+    duplicate banner ever reappears after an Odoo update, turn it back off
+    in the website builder's customize panel or re-update this theme.
+  - Replaced the post cards in `website_blog.posts_loop` with the reference
+    design: full-image cards with the title + date overlaid on a bottom
+    dark gradient, hover zoom, rounded corners. First post spans 2/3 width
+    with its neighbour filling the remaining 1/3 (equal height), remaining
+    posts alternate at half width. Cover images come from each post's
+    `cover_properties` (same source as the homepage carousel), with the
+    theme placeholder as fallback. The surrounding search/tag filters,
+    "no post yet" empty state, pagination and the designer-only
+    published/unpublished toggle are all preserved.
+    Trade-off: the customize-menu options that shaped the old cards
+    (cards design / list view / teaser / author / stats toggles) no longer
+    affect the replaced card markup.
+  - Added a "Latest News" heading with a pill-outline "Discover More"
+    button (links to the next pager page; hidden when everything fits on
+    one page).
+  - The banner title is hardcoded (translatable) as "Media Center". The
+    blog *record's* name (shown in breadcrumbs, the multi-blog nav and
+    post pages) is data, not code — rename it to "Media Center" in
+    Website > Configuration > Blogs to match everywhere.
 - **v1.0.9** — Switched the heading font to the brand's Barlow Condensed:
   - Replaced Montserrat with Barlow Condensed (weights 400–800) in the
     Google Fonts `<link>` (`__manifest__.py`); Inter stays for body copy.

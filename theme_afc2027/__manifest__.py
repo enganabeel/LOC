@@ -27,7 +27,7 @@ NOTE: Brand colors, fonts and imagery in this build are placeholders
 approximated from a reference site and MUST be replaced with the real
 brand kit (see NOTES.md in the module root) before going live.
 """,
-    'version': '18.0.1.0.9',
+    'version': '18.0.1.0.10',
     'category': 'Theme/Corporate',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
@@ -43,6 +43,7 @@ brand kit (see NOTES.md in the module root) before going live.
         'views/snippets_registry.xml',
         'views/layout.xml',
         'views/pages/homepage.xml',
+        'views/pages/blog.xml',
         'data/theme_data.xml',
     ],
     'assets': {
