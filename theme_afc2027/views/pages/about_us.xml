@@ -16,7 +16,7 @@
         homepage/contactus templates + homepage_page/contactus_page
         website.page records).
     -->
-    <template id="page_about_us" name="About Us Page">
+    <template id="page_about_us_v2" name="About Us Page">
         <t t-call="website.layout">
             <div id="wrap">
                 <div class="oe_structure">
@@ -162,11 +162,22 @@
         </t>
     </template>
 
-    <record id="page_about_us_page" model="website.page">
-        <field name="url">/about-us</field>
-        <field name="is_published">True</field>
-        <field name="view_id" ref="page_about_us"/>
-        <field name="track">True</field>
-        <field name="website_meta_description">About the Local Organizing Committee for the AFC Asian Cup Saudi Arabia 2027.</field>
-    </record>
+    <!--
+        noupdate="1" matches the pattern Odoo's own website_data.xml uses
+        for homepage_page/contactus_page: create the page record once, then
+        leave it alone on future module upgrades. Without this, every
+        upgrade re-touches the website.page -> ir.ui.view delegation link,
+        which is what repeatedly triggered a dangling theme_template_id
+        crash after this page was once deleted via the UI (see NOTES.md,
+        v1.0.12). Once created, there's no need to re-process it anyway.
+    -->
+    <data noupdate="1">
+        <record id="page_about_us_page_v2" model="website.page">
+            <field name="url">/about-us</field>
+            <field name="is_published">True</field>
+            <field name="view_id" ref="page_about_us_v2"/>
+            <field name="track">True</field>
+            <field name="website_meta_description">About the Local Organizing Committee for the AFC Asian Cup Saudi Arabia 2027.</field>
+        </record>
+    </data>
 </odoo>
