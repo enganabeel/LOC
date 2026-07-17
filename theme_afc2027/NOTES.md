@@ -64,6 +64,42 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.12** — **Fixed a whole-site-down crash** introduced by v1.0.11's
+  About Us page. Sequence of events, for the record:
+  1. `/about-us` initially rendered blank (200 OK, empty body) — turned out
+     the `website.page` record was in a corrupted state (its "Page Title"
+     showed garbage like `ir.actions.windows.list` instead of "About Us
+     Page").
+  2. Deleting that page row via Website > Site > Pages seemed like the
+     obvious fix, but `website.page` delegates to `ir.ui.view` via Odoo's
+     `_inherits` mechanism — deleting the `website.page` record **also
+     deleted its underlying `ir.ui.view` template row**.
+  3. Somewhere in the database, Odoo's per-website "theme" tracking still
+     held a record whose `theme_template_id` pointed at that now-deleted
+     view id. Every subsequent attempt to reload `about_us.xml` re-created
+     the `website.page` → `ir.ui.view` delegation link, which re-triggered
+     a `write()` in `website/models/theme_models.py` that dereferences
+     `theme_template_id.arch` — raising `MissingError` on the deleted id.
+  4. Because module data loading is transactional, that exception aborted
+     the **entire module load**, not just this one page — which is why
+     even `/` started 500ing (`Failed to initialize database`).
+  Fix: renamed the page's XML IDs (`page_about_us` → `page_about_us_v2`,
+  `page_about_us_page` → `page_about_us_page_v2`). Since these are IDs
+  Odoo has never seen before, it creates fresh `ir.ui.view`/`website.page`
+  rows with no `theme_template_id` baggage, sidestepping the poisoned
+  lineage entirely rather than trying to repair it in place (no direct DB
+  access was available to hunt down and fix the dangling reference by
+  hand). Also wrapped the `website.page` record in `<data noupdate="1">`,
+  matching the pattern Odoo's own `website_data.xml` uses for
+  `homepage_page`/`contactus_page`: the record is created once and never
+  re-touched by later module upgrades, which both matches upstream
+  convention and prevents this exact write-path from firing again on every
+  future upgrade.
+  **Takeaway for next time**: don't delete a theme-installed
+  `website.page` via the UI to "reset" it — if a page record from this
+  module ever needs to be reset again, uninstalling and reinstalling the
+  whole module is the safe path (or asking for a fresh, differently-named
+  XML ID rather than deleting and recreating the same one).
 - **v1.0.11** — Added an "About Us" page (`/about-us`, wired to the
   existing "About Us" nav entry). Content and section design copied from
   the reference site's `/about` page. Note: that host
