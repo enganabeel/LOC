@@ -3,14 +3,16 @@
     <template id="s_careers_cta" name="Careers CTA">
         <section class="py-5" data-snippet="s_careers_cta" data-name="Careers CTA">
             <div class="container">
-                <div class="s_afc_careers d-flex flex-wrap justify-content-between align-items-center gap-4">
-                    <div>
-                        <h3 contenteditable="true">Join the team behind the tournament</h3>
-                        <p class="mb-0" contenteditable="true">
-                            We're hiring across operations, marketing, and venue management.
-                        </p>
-                    </div>
-                    <a href="#" class="btn btn-afc-solid">View open roles</a>
+                <div class="s_afc_careers text-center">
+                    <span class="s_afc_careers_eyebrow" contenteditable="true">Career | Join Us</span>
+                    <h3 class="s_afc_careers_heading" contenteditable="true">
+                        Be Part of an Extraordinary Event
+                    </h3>
+                    <p class="s_afc_careers_text mx-auto" contenteditable="true">
+                        Join us and be part of a team shaping unforgettable sporting moments and
+                        building a sustainable organizational legacy beyond the tournament.
+                    </p>
+                    <a href="#" class="btn btn-afc-solid mt-2">Discover all opportunities</a>
                 </div>
             </div>
         </section>
