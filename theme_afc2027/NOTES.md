@@ -64,6 +64,48 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.11** — Added an "About Us" page (`/about-us`, wired to the
+  existing "About Us" nav entry). Content and section design copied from
+  the reference site's `/about` page. Note: that host
+  (`ambitious-beach-0ac119c03.7.azurestaticapps.net`) is blocked by this
+  environment's network egress policy (confirmed via the agent-proxy
+  status log — a policy-level `403` on the CONNECT, not a site error), so
+  this was built from a full-page screenshot the user provided rather than
+  a live fetch. New file `views/pages/about_us.xml`, following the same
+  `<template> + <record model="website.page">` pattern Odoo itself uses
+  for its own default pages (verified against
+  `addons/website/data/website_data.xml`, 18.0 branch). Sections, top to
+  bottom:
+  - Page banner: "Welcome to LOC" eyebrow over "Hosting the Asian Cup
+    Saudi Arabia 2027™", on the theme's aerial `hero-bg.jpg` (same overlay
+    treatment as the homepage hero).
+  - Crest + intro: centered crest image, "AFC Asian Cup Saudi Arabia 2027 /
+    Local Organizing Committee" caption, and the LOC mission paragraph,
+    copied verbatim from the screenshot.
+  - Vision/Mission 2×2 mosaic: tan "Our Vision" text cell, a photo cell, a
+    second photo cell, and a dark-green "Our Mission" text cell, with a
+    circular crest badge overlapping the center (desktop only).
+  - "Our Values" grid: 5 value cards (Leave a Mark, Create the Chance,
+    Serve the Squad, Practice Under the Strain, Pass the Ball) with
+    Font Awesome icons standing in for the reference site's custom
+    line-art icons, text copied verbatim — including "Pass the Ball"
+    sharing its body text with "Create the Chance", which is how it
+    reads on the reference site itself, not a copy error here.
+  - Careers CTA: reused the existing `s_careers_cta` snippet, but rewrote
+    its markup/copy and `.s_afc_careers` CSS in `theme.scss` to match the
+    reference exactly (centered layout, "Career | Join Us" eyebrow,
+    uppercase "Be Part of an Extraordinary Event" heading, pattern-textured
+    green background, pill-shaped "Discover all opportunities" button).
+    Because this snippet is shared, the **homepage's** careers section
+    picks up the same redesign/copy automatically.
+  - **Known placeholders needing real assets** (flagged inline in
+    `about_us.xml` too): the crest/emblem image reuses the existing gold
+    placeholder logo (no real crest file available yet — same situation as
+    the header logo); the second Vision/Mission photo cell (a
+    celebration/podium shot on the reference site) reuses the theme's
+    `stadium-night.jpg` since no matching photo asset exists in this repo
+    and the reference host can't be fetched from this environment to
+    source one.
 - **v1.0.10** — Restyled the blog pages (/blog) as a "Media Center", matching
   the reference site's design (`views/pages/blog.xml` + new SCSS in
   `theme.scss`):

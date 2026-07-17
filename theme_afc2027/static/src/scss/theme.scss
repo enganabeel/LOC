@@ -299,14 +299,39 @@
 // s_careers_cta — careers call-to-action banner
 // ----------------------------------------------------------------------------
 .s_afc_careers {
-    background: linear-gradient(120deg, $afc-color-primary 0%, $afc-color-primary-dk 100%);
+    background-image: url('/theme_afc2027/static/src/img/pattern.png'),
+        linear-gradient(120deg, $afc-color-primary 0%, $afc-color-primary-dk 100%);
+    background-size: 420px auto, cover;
+    background-repeat: repeat, no-repeat;
     color: $afc-color-white;
     border-radius: $border-radius-lg;
-    padding: 3.5rem;
+    padding: 3.5rem 2rem;
 
-    h3 {
+    .s_afc_careers_eyebrow {
+        display: inline-block;
+        font-family: $font-family-headings;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        font-size: .8rem;
+        color: $afc-color-accent;
+        margin-bottom: .75rem;
+    }
+
+    h3.s_afc_careers_heading {
         font-family: $font-family-headings;
         font-weight: 800;
+        text-transform: uppercase;
+        font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+        line-height: 1.15;
+        max-width: 40rem;
+        margin: 0 auto .75rem;
+    }
+
+    .s_afc_careers_text {
+        max-width: 34rem;
+        opacity: .9;
+        margin-bottom: 1.5rem;
     }
 
     .btn-afc-solid {
@@ -317,11 +342,176 @@
         text-transform: uppercase;
         letter-spacing: .04em;
         border: none;
-        padding: .75rem 2rem;
+        border-radius: 50rem;
+        padding: .75rem 2.25rem;
 
         &:hover {
             background-color: darken($afc-color-accent, 8%);
             color: $afc-color-ink;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// About Us page (/about-us) — see views/pages/about_us.xml
+// ----------------------------------------------------------------------------
+.s_afc_page_banner {
+    position: relative;
+    padding: 8rem 0 4rem;
+    background-size: cover;
+    background-position: center;
+    text-align: center;
+    color: $afc-color-white;
+    overflow: hidden;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(7, 42, 32, .55) 0%, rgba(7, 42, 32, .8) 100%);
+    }
+
+    .container {
+        position: relative;
+        z-index: 2;
+    }
+
+    .s_afc_hero_eyebrow {
+        display: block;
+    }
+
+    h1 {
+        font-family: $font-family-headings;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: clamp(1.75rem, 4vw, 2.75rem);
+        margin: .5rem 0 0;
+    }
+}
+
+.s_afc_about_intro {
+    background-color: $afc-color-white;
+    padding: 4.5rem 0 3rem;
+
+    .s_afc_about_crest {
+        max-width: 120px;
+        margin: 0 auto 1rem;
+        display: block;
+    }
+
+    .s_afc_about_crest_caption {
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: $afc-color-primary;
+        margin-bottom: 2rem;
+    }
+
+    .s_afc_about_lede {
+        max-width: 46rem;
+        color: rgba($afc-color-ink, .75);
+    }
+}
+
+.s_afc_vision_mission {
+    position: relative;
+
+    .s_afc_vm_cell {
+        min-height: 420px;
+    }
+
+    .s_afc_vm_text {
+        display: flex;
+        align-items: center;
+        padding: 3rem 3.5rem;
+
+        .s_afc_vm_inner {
+            max-width: 26rem;
+        }
+
+        h2 {
+            font-family: $font-family-headings;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+    }
+
+    .s_afc_vm_vision {
+        background-color: mix($afc-color-accent, $afc-color-white, 45%);
+        color: $afc-color-ink;
+    }
+
+    .s_afc_vm_mission {
+        background-color: $afc-color-primary-dk;
+        color: $afc-color-white;
+    }
+
+    .s_afc_vm_img {
+        background-size: cover;
+        background-position: center;
+    }
+
+    .s_afc_vm_badge {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 3;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background-color: $afc-color-white;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+}
+
+.s_afc_values {
+    background-color: $afc-color-white;
+    padding: 5rem 0;
+
+    h2 {
+        font-family: $font-family-headings;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .s_afc_value {
+        text-align: center;
+        padding: 0 1rem;
+
+        .s_afc_value_icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 1.25rem;
+            border-radius: 50%;
+            border: 1px solid rgba($afc-color-ink, .15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: $afc-color-primary;
+        }
+
+        h5 {
+            font-family: $font-family-headings;
+            font-weight: 700;
+            margin-bottom: .6rem;
+        }
+
+        p {
+            color: rgba($afc-color-ink, .7);
+            font-size: .92rem;
         }
     }
 }
