@@ -64,6 +64,26 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.13** — Added Arabic (RTL) font support. Barlow Condensed and Inter
+  (this theme's Latin brand fonts) have no Arabic glyphs, so Arabic text
+  would silently fall back to whatever generic Arabic face the visitor's
+  OS ships. Added Cairo (weights 400–800) to the Google Fonts `<link>`
+  (`__manifest__.py`) and a `:lang(ar) { font-family: 'Cairo', ... }`
+  override in `theme.scss` (headings, nav, buttons, and body) so Arabic
+  pages get a proper matching Arabic typeface. Note: layout mirroring
+  (margins/floats/text-align flipping for RTL) is a *separate* concern
+  handled automatically by Odoo core's `rtlcss` asset pipeline — that
+  requires the `rtlcss` Node package to be installed on the server
+  (`npm install -g rtlcss`; verified against
+  `odoo/addons/base/models/assetsbundle.py` on the 18.0 branch, which logs
+  a warning and silently falls back to LTR CSS if `rtlcss` isn't on PATH —
+  no error, so it's easy to miss). This theme's own custom CSS was audited
+  and doesn't fight that pipeline: the few `left`/`right` rules in
+  `theme.scss` are all symmetric (full-bleed overlays) or plain
+  `margin-right` for icon spacing, which `rtlcss` flips correctly on its
+  own; Bootstrap's logical-property utility classes already in use
+  (`ms-*`, `me-*`) are RTL-safe by design. No layout CSS changes were
+  needed, only this font addition.
 - **v1.0.12** — **Fixed a whole-site-down crash** introduced by v1.0.11's
   About Us page. Sequence of events, for the record:
   1. `/about-us` initially rendered blank (200 OK, empty body) — turned out
