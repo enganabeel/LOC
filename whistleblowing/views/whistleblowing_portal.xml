@@ -379,8 +379,8 @@
                                         <input type="date" name="date_incident" id="dateIncident" class="form-control" required="required" />
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="location" class="form-label">Location <span class="required-indicator">*</span></label>
-                                        <input type="text" name="location" id="location" class="form-control" placeholder="Where did this occur?" required="required" />
+                                        <label for="location" class="form-label">Location</label>
+                                        <input type="text" name="location" id="location" class="form-control" placeholder="Where did this occur?" />
                                     </div>
                                 </div>
                                 <div class="row">
@@ -394,8 +394,8 @@
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="partyType" class="form-label">Parties Involved <span class="required-indicator">*</span></label>
-                                        <select name="party_type_ids" id="partyType" class="form-select" multiple="multiple" required="required">
+                                        <label for="partyType" class="form-label">Parties Involved</label>
+                                        <select name="party_type_ids" id="partyType" class="form-select" multiple="multiple">
                                             <option value="">-- Select Type(s) --</option>
                                             <t t-foreach="party_types" t-as="pt">
                                                 <option t-att-value="pt.id" t-out="pt.name"/>
@@ -413,8 +413,10 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="description" class="form-label">Incident Details <span class="required-indicator">*</span></label>
-                                    <textarea name="description" id="description" class="form-control" rows="6" placeholder="Please provide comprehensive details:&#10;• WHO committed the violation?&#10;• WHAT was the violation?&#10;• WHEN did it occur?&#10;• WHERE did it occur?&#10;• HOW can it be proven?" required="required"></textarea>
-                                    <small class="form-text text-muted">Be as specific and factual as possible. Include dates, times, locations, and any documentation.</small>
+                                    <p style="color: #555; margin-bottom: 10px;">
+                                        Please provide details of the incident. It is essential that the information provided is as specific as possible, such as who committed the violation, how, when, and where it occurred, and how it can be substantiated. If you have any supporting evidence, please indicate that in your report and attach the relevant documents, if applicable, so that we can review and process the matter appropriately.
+                                    </p>
+                                    <textarea name="description" id="description" class="form-control" rows="6" required="required"></textarea>
                                 </div>
                                 <div class="mb-3">
                                     <label for="individuals" class="form-label">Individuals Present</label>
@@ -453,7 +455,6 @@
                                     <li>Protected from unauthorized access</li>
                                     <li>Investigated thoroughly and impartially</li>
                                 </ul>
-                                <p style="margin-top: 12px;"><strong>Good Faith Reports:</strong> Reports made in good faith are protected from retaliation, even if the facts are later determined to be mistaken.</p>
                             </div>
 
                             <!-- Buttons -->
@@ -469,7 +470,7 @@
 
                 <div class="wb-footer">
                     <h4>Questions or Need Help?</h4>
-                    <p>If you have questions about this reporting system, please contact your Compliance Officer or HR Department.</p>
+                    <p>If you have any questions about this reporting system, please contact the Governance, Risk and Compliance Department.</p>
                     <p style="margin-top: 20px; opacity: 0.9;">Thank you for maintaining our commitment to integrity and ethical excellence.</p>
                     <p style="margin-top: 10px; opacity: 0.8;">© 2026 Ejad Tech. All reports are confidential.</p>
                 </div>

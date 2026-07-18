@@ -713,3 +713,24 @@
         font-size: .85rem;
     }
 }
+
+// ----------------------------------------------------------------------------
+// Arabic (RTL) support
+// ----------------------------------------------------------------------------
+// Barlow Condensed and Inter (the brand's Latin fonts, set as
+// $font-family-headings / $font-family-base in primary_variables.scss) have
+// no Arabic glyphs, so Arabic text would otherwise silently fall back to
+// whatever generic Arabic face the visitor's OS/browser ships — inconsistent
+// with the rest of the brand. Odoo sets lang="ar_XXX" on <html> for Arabic
+// visitors; target that to swap in a proper Arabic web font instead. Layout
+// mirroring itself (margins, floats, text-align, etc.) is handled
+// automatically by Odoo's rtlcss asset pipeline — see NOTES.md — this block
+// only covers typography, which rtlcss does not (and should not) touch.
+:lang(ar) {
+    font-family: 'Cairo', 'Barlow Condensed Fallback', sans-serif;
+
+    h1, h2, h3, h4, h5, h6,
+    .navbar-brand, .nav-link, .btn {
+        font-family: 'Cairo', sans-serif;
+    }
+}
