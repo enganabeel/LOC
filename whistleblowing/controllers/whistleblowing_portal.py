@@ -51,8 +51,12 @@ class WhistleblowingPublicPortal(http.Controller):
                 vals['reporter_phone'] = post.get('reporter_phone', '') or ''
                 vals['reporter_email'] = post.get('reporter_email', '') or ''
 
-            # Add party types if provided (only keep ids that actually exist)
-            party_type_ids = post.getlist('party_type_ids')
+            # Add party types if provided (only keep ids that actually exist).
+            # request.params/**post is a plain dict (see odoo/http.py
+            # get_http_params: {**httprequest.args, **httprequest.form}), so
+            # it has no .getlist() -- read the multi-select straight off the
+            # real form MultiDict instead.
+            party_type_ids = request.httprequest.form.getlist('party_type_ids')
             if party_type_ids:
                 candidate_ids = [int(x) for x in party_type_ids if x and x.isdigit()]
                 valid_ids = request.env['whistleblowing.party.type'].sudo().search(
