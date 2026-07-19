@@ -184,6 +184,23 @@
                         color: #333 !important;
                     }
 
+                    .wb-checkbox-group {
+                        border: 1px solid #DDD !important;
+                        border-radius: 4px !important;
+                        padding: 12px 14px !important;
+                        max-height: 160px !important;
+                        overflow-y: auto !important;
+                        background-color: #FFFFFF !important;
+                    }
+
+                    .wb-checkbox-group .form-check {
+                        margin-bottom: 8px !important;
+                    }
+
+                    .wb-checkbox-group .form-check:last-child {
+                        margin-bottom: 0 !important;
+                    }
+
                     .form-text.text-muted {
                         color: #999 !important;
                         font-size: 0.85em !important;
@@ -379,8 +396,8 @@
                                         <input type="date" name="date_incident" id="dateIncident" class="form-control" required="required" />
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="location" class="form-label">Location</label>
-                                        <input type="text" name="location" id="location" class="form-control" placeholder="Where did this occur?" />
+                                        <label for="location" class="form-label">Location <span class="required-indicator">*</span></label>
+                                        <input type="text" name="location" id="location" class="form-control" placeholder="Where did this occur?" required="required" />
                                     </div>
                                 </div>
                                 <div class="row">
@@ -394,13 +411,17 @@
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="partyType" class="form-label">Parties Involved</label>
-                                        <select name="party_type_ids" id="partyType" class="form-select" multiple="multiple">
-                                            <option value="">-- Select Type(s) --</option>
+                                        <label class="form-label">Parties Involved</label>
+                                        <div class="wb-checkbox-group">
                                             <t t-foreach="party_types" t-as="pt">
-                                                <option t-att-value="pt.id" t-out="pt.name"/>
+                                                <div class="form-check">
+                                                    <input type="checkbox" name="party_type_ids"
+                                                           t-att-value="pt.id" t-att-id="'partyType_%d' % pt.id"
+                                                           class="form-check-input" />
+                                                    <label t-att-for="'partyType_%d' % pt.id" class="form-check-label" t-out="pt.name"/>
+                                                </div>
                                             </t>
-                                        </select>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
