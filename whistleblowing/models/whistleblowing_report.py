@@ -59,6 +59,7 @@ class WhistleblowingReport(models.Model):
             ('closed', 'Closed'),
         ],
         string='Status', default='report', required=True, tracking=True, copy=False,
+        group_expand='_read_group_state',
     )
     priority = fields.Selection(
         selection=[
@@ -97,6 +98,13 @@ class WhistleblowingReport(models.Model):
     def _compute_attachment_count(self):
         for record in self:
             record.attachment_count = len(record.attachment_ids)
+
+    @api.model
+    def _read_group_state(self, states, domain):
+        """Always show every stage as a kanban column, even ones with no
+        reports yet, instead of only the stages that currently have
+        records (the ORM's default read_group behaviour)."""
+        return [key for key, _dummy in self._fields['state'].selection]
 
     @api.model_create_multi
     def create(self, vals_list):
