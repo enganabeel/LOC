@@ -64,6 +64,20 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.14** — Swapped the Arabic typeface from Cairo to Changa, per a
+  request to use "DIN Arabic" (DIN Next Arabic). DIN Next Arabic is a
+  commercial Monotype font, not available on Google Fonts — confirmed by
+  requesting it directly from `fonts.googleapis.com`, which returns
+  `400: font family not found` — and no licensed font files were provided
+  to self-host. Changa is a free, open-source Google Font with a similar
+  geometric/engineered look often used as a DIN stand-in for Arabic,
+  swapped in as the interim choice (`__manifest__.py`'s Google Fonts link,
+  and the `:lang(ar)` rule in `theme.scss`). **If a real DIN Next Arabic
+  license + font files (.woff2/.woff/.ttf) become available**, replace
+  Changa with it: drop the files in a new `static/src/fonts/` folder, add
+  `@font-face` rules pointing at them in `theme.scss` (instead of the
+  Google Fonts `<link>` entry), and update the two `'Changa'` references in
+  the `:lang(ar)` block to the real font-family name.
 - **v1.0.13** — Added Arabic (RTL) font support. Barlow Condensed and Inter
   (this theme's Latin brand fonts) have no Arabic glyphs, so Arabic text
   would silently fall back to whatever generic Arabic face the visitor's
