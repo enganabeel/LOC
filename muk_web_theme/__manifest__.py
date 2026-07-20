@@ -5,7 +5,7 @@
         This module offers a mobile compatible design for Odoo Community. 
         Furthermore it allows the user to define some design preferences.
     ''',
-    'version': '18.0.1.2.5',
+    'version': '18.0.1.2.6',
     'category': 'Themes/Backend', 
     'license': 'LGPL-3', 
     'author': 'MuK IT',
@@ -25,6 +25,7 @@
     ],
     'data': [
         'templates/web_layout.xml',
+        'templates/backend_arabic_font.xml',
         'views/res_config_settings.xml',
     ],
     'assets': {
