@@ -27,7 +27,7 @@ NOTE: Brand colors, fonts and imagery in this build are placeholders
 approximated from a reference site and MUST be replaced with the real
 brand kit (see NOTES.md in the module root) before going live.
 """,
-    'version': '18.0.1.0.13',
+    'version': '18.0.1.0.15',
     'category': 'Theme/Corporate',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
@@ -52,7 +52,7 @@ brand kit (see NOTES.md in the module root) before going live.
             'theme_afc2027/static/src/scss/primary_variables.scss',
         ],
         'web.assets_frontend': [
-            'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap',
+            'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Changa:wght@400;500;600;700;800&display=swap',
             'theme_afc2027/static/src/scss/theme.scss',
             'theme_afc2027/static/src/js/theme.js',
         ],
