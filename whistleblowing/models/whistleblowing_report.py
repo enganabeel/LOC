@@ -27,6 +27,10 @@ class WhistleblowingReport(models.Model):
         column1='report_id', column2='party_type_id',
         string='Types of Parties Involved',
     )
+    has_other_party_type = fields.Boolean(
+        string='Has Other Party Type', compute='_compute_has_other_party_type',
+    )
+    party_type_other_note = fields.Char(string='Other Party Type (please specify)')
     individuals_present = fields.Text(string='Individuals Present')
     category_id = fields.Many2one(
         comodel_name='whistleblowing.category', string='Incident Category',
@@ -98,6 +102,12 @@ class WhistleblowingReport(models.Model):
     def _compute_attachment_count(self):
         for record in self:
             record.attachment_count = len(record.attachment_ids)
+
+    @api.depends('party_type_ids')
+    def _compute_has_other_party_type(self):
+        other = self.env.ref('whistleblowing.party_type_other', raise_if_not_found=False)
+        for record in self:
+            record.has_other_party_type = bool(other) and other in record.party_type_ids
 
     @api.model
     def _read_group_state(self, states, domain):

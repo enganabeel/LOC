@@ -10,9 +10,11 @@ class WhistleblowingPublicPortal(http.Controller):
         """Public whistleblowing report form"""
         categories = request.env['whistleblowing.category'].sudo().search([], order='sequence, name')
         party_types = request.env['whistleblowing.party.type'].sudo().search([], order='sequence, name')
+        party_type_other = request.env.ref('whistleblowing.party_type_other', raise_if_not_found=False)
         return request.render('whistleblowing.portal_whistleblowing_form', {
             'categories': categories,
             'party_types': party_types,
+            'party_type_other_id': party_type_other.id if party_type_other else False,
         })
 
     @http.route('/whistleblowing/submit', auth='public', methods=['POST'], website=True, csrf=False)
@@ -41,6 +43,7 @@ class WhistleblowingPublicPortal(http.Controller):
                 'description': post.get('description', ''),
                 'has_evidence': post.get('has_evidence') == '1',
                 'is_anonymous': is_anonymous,
+                'party_type_other_note': post.get('party_type_other_note', '') or '',
                 'state': 'report',
                 'submission_date': fields.Datetime.now(),
             }
