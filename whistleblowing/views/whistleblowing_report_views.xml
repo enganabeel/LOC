@@ -68,6 +68,9 @@
                             <field name="location"/>
                             <field name="category_id"/>
                             <field name="party_type_ids" widget="many2many_tags"/>
+                            <field name="has_other_party_type" invisible="1"/>
+                            <field name="party_type_other_note" invisible="not has_other_party_type"
+                                   required="has_other_party_type"/>
                             <field name="individuals_present"/>
                         </group>
                         <group string="Case Management">
