@@ -727,19 +727,59 @@
 // automatically by Odoo's rtlcss asset pipeline — see NOTES.md — this block
 // only covers typography, which rtlcss does not (and should not) touch.
 //
-// Font choice: the brand asked for "DIN Arabic" (i.e. DIN Next Arabic), but
-// that's a commercial Monotype font, not available on Google Fonts (verified
-// directly against fonts.googleapis.com — requesting it 400s with "font
-// family not found") and not included in this build since no licensed font
-// files were provided. Using Changa instead — a free, open-source Google
-// Font with a similar geometric/engineered look commonly used as a DIN
-// stand-in for Arabic. If/when a real DIN Next Arabic license + font files
-// are provided, swap them in here (see NOTES.md for how to self-host them).
+// DIN Next Arabic is a commercial Monotype font (not on Google Fonts —
+// verified: requesting it from fonts.googleapis.com 400s with "font family
+// not found"), so it has to be self-hosted from licensed font files rather
+// than linked from a CDN. The @font-face rules below point at
+// static/src/fonts/ — see the README.md in that folder for the exact
+// filenames to drop in. Until those files actually exist there, each
+// @font-face simply fails to load and the browser falls through to Changa
+// (a free, open, DIN-style Arabic font used as the interim placeholder), so
+// nothing breaks in the meantime — this is designed to activate itself
+// automatically the moment the real files are added, no further code change
+// needed.
+@font-face {
+    font-family: 'DIN Next Arabic';
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+    src: url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Light.woff2') format('woff2'),
+         url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Light.woff') format('woff');
+}
+
+@font-face {
+    font-family: 'DIN Next Arabic';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Regular.woff2') format('woff2'),
+         url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Regular.woff') format('woff');
+}
+
+@font-face {
+    font-family: 'DIN Next Arabic';
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    src: url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Medium.woff2') format('woff2'),
+         url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Medium.woff') format('woff');
+}
+
+@font-face {
+    font-family: 'DIN Next Arabic';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Bold.woff2') format('woff2'),
+         url('/theme_afc2027/static/src/fonts/DINNextLTArabic-Bold.woff') format('woff');
+}
+
 :lang(ar) {
-    font-family: 'Changa', 'Barlow Condensed Fallback', sans-serif;
+    font-family: 'DIN Next Arabic', 'Changa', 'Barlow Condensed Fallback', sans-serif;
 
     h1, h2, h3, h4, h5, h6,
     .navbar-brand, .nav-link, .btn {
-        font-family: 'Changa', sans-serif;
+        font-family: 'DIN Next Arabic', 'Changa', sans-serif;
+        font-weight: 700;
     }
 }

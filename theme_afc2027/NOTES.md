@@ -64,6 +64,31 @@ Odoo source, find the current panel container id, and update the xpath
 (`views/snippets/s_*.xml`) don't need to change.
 
 ## Changelog
+- **v1.0.15** — Wired up self-hosted `@font-face` rules for the real DIN
+  Next Arabic (`theme.scss`), ready for whenever licensed font files
+  actually show up — no further code change needed once they do:
+  - **Drop the files here:** `theme_afc2027/static/src/fonts/` (new
+    folder — see the `README.md` inside it for the exact filenames
+    expected: `DINNextLTArabic-{Light,Regular,Medium,Bold}.woff2` +
+    `.woff` fallbacks).
+  - Four `@font-face` blocks declare `'DIN Next Arabic'` at weights
+    300/400/500/700, each pointing at the matching filename under that
+    folder via a plain URL path
+    (`/theme_afc2027/static/src/fonts/DINNextLTArabic-Regular.woff2`,
+    etc.) — no manifest asset-list entry needed, Odoo serves any file
+    under a module's `static/` automatically.
+  - `:lang(ar)`'s font stack is now
+    `'DIN Next Arabic', 'Changa', 'Barlow Condensed Fallback', sans-serif`
+    — since the font files don't exist yet, each `@font-face` currently
+    fails to load 404 and the browser falls through to Changa (the
+    v1.0.14 placeholder), so nothing is broken right now. The moment real
+    files land at those paths, DIN Next Arabic starts rendering
+    automatically, with Changa remaining as the safety fallback for any
+    weight the license doesn't cover.
+  - If the license only comes as `.ttf`/`.otf` (not converted to
+    `.woff2`/`.woff`), either convert them first (e.g. `fonttools`) or
+    ask and a `.ttf` `src` entry can be added instead — `@font-face`
+    supports raw TrueType/OpenType too, just less optimally compressed.
 - **v1.0.14** — Swapped the Arabic typeface from Cairo to Changa, per a
   request to use "DIN Arabic" (DIN Next Arabic). DIN Next Arabic is a
   commercial Monotype font, not available on Google Fonts — confirmed by
