@@ -726,11 +726,20 @@
 // mirroring itself (margins, floats, text-align, etc.) is handled
 // automatically by Odoo's rtlcss asset pipeline — see NOTES.md — this block
 // only covers typography, which rtlcss does not (and should not) touch.
+//
+// Font choice: the brand asked for "DIN Arabic" (i.e. DIN Next Arabic), but
+// that's a commercial Monotype font, not available on Google Fonts (verified
+// directly against fonts.googleapis.com — requesting it 400s with "font
+// family not found") and not included in this build since no licensed font
+// files were provided. Using Changa instead — a free, open-source Google
+// Font with a similar geometric/engineered look commonly used as a DIN
+// stand-in for Arabic. If/when a real DIN Next Arabic license + font files
+// are provided, swap them in here (see NOTES.md for how to self-host them).
 :lang(ar) {
-    font-family: 'Cairo', 'Barlow Condensed Fallback', sans-serif;
+    font-family: 'Changa', 'Barlow Condensed Fallback', sans-serif;
 
     h1, h2, h3, h4, h5, h6,
     .navbar-brand, .nav-link, .btn {
-        font-family: 'Cairo', sans-serif;
+        font-family: 'Changa', sans-serif;
     }
 }
