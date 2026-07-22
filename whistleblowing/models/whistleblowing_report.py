@@ -95,7 +95,7 @@ class WhistleblowingReport(models.Model):
     def _compute_days_open(self):
         for record in self:
             start = record.submission_date or fields.Datetime.now()
-            end = record.closed_date if record.state == 'closed' else fields.Datetime.now()
+            end = record.closed_date if (record.state == 'closed' and record.closed_date) else fields.Datetime.now()
             delta = end - start
             record.days_open = max(delta.days, 0)
 
