@@ -19,6 +19,14 @@
                         --success: #27AE60;
                     }
 
+                    body{
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+                            line-height: 1.6;
+                            margin: 0px;
+                            padding: 0px;
+                    }
+
                     /* Override Odoo defaults for better styling */
                     .o_portal_layout {
                         background: #FFFFFF !important;
@@ -27,7 +35,7 @@
                     .wb-header {
                         background: linear-gradient(135deg, #0D3B23 0%, #1B5E3F 100%) !important;
                         color: white !important;
-                        padding: 60px 20px !important;
+                        padding: 40px 20px !important;
                         text-align: center !important;
                         border-bottom: 4px solid #D4AF37 !important;
                         margin-bottom: -40px !important;
@@ -42,20 +50,22 @@
 
                     .wb-header p {
                         color: white !important;
+
                     }
 
                     .wb-form-card {
                         background: white !important;
-                        border-radius: 8px !important;
-                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
+                        border-radius: 18px !important;
+                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3) !important;
                         max-width: 900px !important;
-                        margin: 40px auto !important;
+                        margin: -10px auto !important;
                     }
 
                     .wb-form-header {
                         background: #F8F9F7 !important;
                         border-bottom: 1px solid #E0E0E0 !important;
                         padding: 30px !important;
+                         border-radius: 8px !important;
                     }
 
                     .wb-form-header h2 {
@@ -302,7 +312,23 @@
                     .wb-footer p {
                         color: rgba(255, 255, 255, 0.9) !important;
                     }
-
+textarea {
+    resize: vertical;
+    min-height: 150px;
+    line-height: 1.5;
+}
+.input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea
+Specificity: (0,1,1)
+ {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95em;
+    transition: all 0.3s ease;
+    background: #FAFAFA;
+}
                     /* Responsive adjustments */
                     @media (max-width: 768px) {
                         .col-md-6 {
@@ -319,7 +345,6 @@
                         }
                     }
                 </style>
-
                 <div class="wb-header">
                     <div>
                         <h1>Whistleblowing Report</h1>
@@ -350,34 +375,34 @@
                                     Report Type
                                 </div>
                                 <div class="form-check">
-                                    <input type="checkbox" name="is_anonymous" id="isAnonymous" value="1" checked="checked" class="form-check-input" />
+                                    <input type="checkbox" name="is_anonymous" id="isAnonymous" value="1" checked="checked" class="form-check-input"/>
                                     <label for="isAnonymous" class="form-check-label">
                                         <strong>Submit Anonymously</strong>
-                                        <span class="optional-indicator">(recommended for maximum protection)</span>
+                                        <span class="optional-indicator"/>
                                     </label>
                                 </div>
                             </div>
 
                             <!-- Section 2: Reporter Info (Optional) -->
-                            <div class="wb-section" id="reporterSection" style="display: none;">
+                            <div class="wb-section" id="reporterSection" style="display: none;background: var(--bg-light);     padding: 20px;     border-radius: 4px;     border-left: 4px solid var(--primary);">
                                 <div class="wb-section-title">
                                     <div class="wb-section-icon">👤</div>
                                     Your Information
                                     <span class="optional-indicator">(optional)</span>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-6 mb-3">
-                                        <label for="reporterName" class="form-label">Name</label>
-                                        <input type="text" name="reporter_name" id="reporterName" class="form-control" placeholder="Your full name" />
+                                    <div class="col-md-3 mb-3">
+                                        <label for="reporterName" class="form-label" style="padding: 0 20px;">Name</label>
+                                        <input type="text" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="reporter_name" id="reporterName" class="form-control" placeholder="Your full name"/>
                                     </div>
-                                    <div class="col-md-6 mb-3">
+                                    <div class="col-md-3 mb-3" style="padding: 0 10px 0;">
                                         <label for="reporterPhone" class="form-label">Mobile Number</label>
-                                        <input type="tel" name="reporter_phone" id="reporterPhone" class="form-control" placeholder="+966 (XX) XXXX-XXXX" />
+                                        <input type="tel" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="reporter_phone" id="reporterPhone" class="form-control" placeholder="+966 (XX) XXXX-XXXX"/>
                                     </div>
                                 </div>
                                 <div class="mb-3">
                                     <label for="reporterEmail" class="form-label">Email Address</label>
-                                    <input type="email" name="reporter_email" id="reporterEmail" class="form-control" placeholder="your.email@example.com" />
+                                    <input type="email" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="reporter_email" id="reporterEmail" class="form-control" placeholder="your.email@example.com"/>
                                 </div>
                                 <p style="font-size: 0.85em; color: #999;">
                                     If you provide your contact information, compliance officers may reach out to clarify details. Your information will remain confidential.
@@ -393,17 +418,17 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label for="dateIncident" class="form-label">Date of Incident <span class="required-indicator">*</span></label>
-                                        <input type="date" name="date_incident" id="dateIncident" class="form-control" required="required" />
+                                        <input type="date" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="date_incident" id="dateIncident" class="form-control" required="required"/>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="location" class="form-label">Location <span class="required-indicator">*</span></label>
-                                        <input type="text" name="location" id="location" class="form-control" placeholder="Where did this occur?" required="required" />
+                                        <label for="location" class="form-label">Location</label>
+                                        <input type="text" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="location" id="location" class="form-control" placeholder="Where did this occur?"/>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label for="category" class="form-label">Incident Category <span class="required-indicator">*</span></label>
-                                        <select name="category_id" id="category" class="form-select" required="required">
+                                        <select name="category_id" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" id="category" class="form-select" required="required">
                                             <option value="">-- Select Category --</option>
                                             <t t-foreach="categories" t-as="cat">
                                                 <option t-att-value="cat.id" t-out="cat.name"/>
@@ -415,18 +440,14 @@
                                         <div class="wb-checkbox-group">
                                             <t t-foreach="party_types" t-as="pt">
                                                 <div class="form-check">
-                                                    <input type="checkbox" name="party_type_ids"
-                                                           t-att-value="pt.id" t-att-id="'partyType_%d' % pt.id"
-                                                           t-att-data-other="'1' if pt.id == party_type_other_id else None"
-                                                           class="form-check-input party-type-checkbox" />
+                                                    <input type="checkbox" name="party_type_ids" t-att-value="pt.id" t-att-id="'partyType_%d' % pt.id" t-att-data-other="'1' if pt.id == party_type_other_id else None" class="form-check-input party-type-checkbox"/>
                                                     <label t-att-for="'partyType_%d' % pt.id" class="form-check-label" t-out="pt.name"/>
                                                 </div>
                                             </t>
                                         </div>
                                         <div id="partyTypeOtherSection" class="mt-2" style="display: none;">
                                             <label for="partyTypeOtherNote" class="form-label">Please specify</label>
-                                            <input type="text" name="party_type_other_note" id="partyTypeOtherNote"
-                                                   class="form-control" placeholder="Specify the other party type" />
+                                            <input type="text" style="width:100%;padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="party_type_other_note" id="partyTypeOtherNote" class="form-control" placeholder="Specify the other party type"/>
                                         </div>
                                     </div>
                                 </div>
@@ -443,11 +464,11 @@
                                     <p style="color: #555; margin-bottom: 10px;">
                                         Please provide details of the incident. It is essential that the information provided is as specific as possible, such as who committed the violation, how, when, and where it occurred, and how it can be substantiated. If you have any supporting evidence, please indicate that in your report and attach the relevant documents, if applicable, so that we can review and process the matter appropriately.
                                     </p>
-                                    <textarea name="description" id="description" class="form-control" rows="6" required="required"></textarea>
+                                    <textarea name="description" style="width: 100%;padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" placeholder="" id="description" class="form-control" rows="6" required="required"/>
                                 </div>
                                 <div class="mb-3">
                                     <label for="individuals" class="form-label">Individuals Present</label>
-                                    <input type="text" name="individuals_present" id="individuals" class="form-control" placeholder="Names of people involved or who witnessed the incident" />
+                                    <input type="text" name="individuals_present" id="individuals" class="form-control" style="width: 100%;padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" placeholder="Names of people involved or who witnessed the incident"/>
                                 </div>
                             </div>
 
@@ -458,7 +479,7 @@
                                     Supporting Evidence
                                 </div>
                                 <div class="form-check mb-3">
-                                    <input type="checkbox" name="has_evidence" id="hasEvidence" value="1" class="form-check-input" />
+                                    <input type="checkbox" name="has_evidence" id="hasEvidence" value="1" class="form-check-input"/>
                                     <label for="hasEvidence" class="form-check-label">
                                         I have attachments (emails, documents, screenshots, etc.)
                                     </label>
@@ -466,7 +487,7 @@
                                 <div id="fileUploadSection" style="display: none;">
                                     <div class="mb-3">
                                         <label for="evidence" class="form-label">Upload Files</label>
-                                        <input type="file" name="evidence" id="evidence" class="form-control" multiple="multiple" />
+                                        <input type="file" name="evidence" id="evidence" class="form-control" multiple="multiple"/>
                                         <small class="form-text text-muted">PDF, JPG, PNG, DOCX up to 10MB each</small>
                                     </div>
                                 </div>
@@ -486,10 +507,10 @@
 
                             <!-- Buttons -->
                             <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-primary" style="background: #1B5E3F; border-color: #1B5E3F; flex: 1;">
+                                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);color: white;    flex: 1;     padding: 14px 28px;     border: none;     border-radius: 4px;     font-size: 1em;     font-weight: 600;     cursor: pointer;     transition: all 0.3s ease;     text-transform: uppercase;     letter-spacing: 0.5px; }">
                                     Submit Report
                                 </button>
-                                <button type="reset" class="btn btn-secondary" style="flex: 1;">Clear Form</button>
+                                <button type="reset" class="btn btn-secondary" style="flex: 1;padding: 14px 28px;     border: none;     border-radius: 4px;     font-size: 1em;     font-weight: 600;     cursor: pointer;     transition: all 0.3s ease;     text-transform: uppercase;     letter-spacing: 0.5px; }">Clear Form</button>
                             </div>
                         </form>
                     </div>

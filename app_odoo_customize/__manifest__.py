@@ -77,7 +77,7 @@
             'app_odoo_customize/static/src/scss/dialog.scss',
             'app_odoo_customize/static/src/scss/chat_window_drag.scss',
             'app_odoo_customize/static/src/js/user_menu.js',
-            'app_odoo_customize/static/src/js/ribbon.js',
+            # 'app_odoo_customize/static/src/js/ribbon.js',
             'app_odoo_customize/static/src/js/dialog.js',
             'app_odoo_customize/static/src/js/navbar.js',
             'app_odoo_customize/static/src/js/base_import_list_renderer.js',
