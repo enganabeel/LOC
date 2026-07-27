@@ -776,7 +776,7 @@
                                     <div class="wb-upload-card">
                                         <div class="wb-upload-card-title"><i class="fa fa-upload me-2"/>Upload Files</div>
                                         <div class="row g-3">
-                                            <div class="col-md-8">
+                                             <div class="col-md-10" style="width:40%">
                                                 <div class="wb-dropzone" id="wbDropzone">
                                                     <i class="fa fa-cloud-upload wb-dropzone-icon"/>
                                                     <div class="wb-dropzone-title">Drag and drop files here</div>
@@ -789,8 +789,8 @@
                                                     <div id="wbFileList" class="wb-file-list"/>
                                                 </div>
                                             </div>
-                                            <div class="col-md-4">
-                                                <div class="wb-upload-info-card">
+                                            <div class="col-md-6" style="height: 225px;"> 
+                                                <div class="wb-upload-info-card" style="    border: 2px dashed #C9D6CF !important;border-radius: 8px !important;">
                                                     <div class="wb-upload-info-icon"><i class="fa fa-file-text-o"/></div>
                                                     <div class="wb-upload-info-label">Allowed formats</div>
                                                     <div class="wb-upload-info-value">PDF, JPG, PNG, DOCX</div>
