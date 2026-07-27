@@ -405,6 +405,29 @@
                         color: #333 !important;
                     }
 
+                    .wb-file-list-item span {
+                        flex: 1 !important;
+                        overflow: hidden !important;
+                        text-overflow: ellipsis !important;
+                        white-space: nowrap !important;
+                        text-align: left !important;
+                    }
+
+                    .wb-file-list-remove {
+                        background: none !important;
+                        border: none !important;
+                        color: #E74C3C !important;
+                        cursor: pointer !important;
+                        padding: 2px 6px !important;
+                        font-size: 1em !important;
+                        line-height: 1 !important;
+                        flex-shrink: 0 !important;
+                    }
+
+                    .wb-file-list-remove:hover {
+                        color: #C0392B !important;
+                    }
+
                     .wb-upload-info-card {
                         background: #F8F9F7 !important;
                         border-radius: 8px !important;
@@ -611,7 +634,7 @@
                     </div>
 
                     <div class="wb-form-content">
-                        <form action="/whistleblowing/submit" method="post" class="form-horizontal" enctype="multipart/form-data">
+                        <form id="wbReportForm" action="/whistleblowing/submit" method="post" class="form-horizontal" enctype="multipart/form-data">
                             <!-- Section 1: Report Type -->
                             <div class="wb-section">
                                 <div class="wb-section-title">
@@ -861,13 +884,60 @@
                             return;
                         }
 
+                        // The native file input only ever holds the files from
+                        // the *last* selection/drop -- keep our own running list so
+                        // choosing/dropping more files appends instead of replacing,
+                        // and so a single file can be removed without clearing the
+                        // rest. The input's real FileList is rebuilt from this array
+                        // (via DataTransfer) after every change, since that's what
+                        // actually gets submitted with the form.
+                        let selectedFiles = [];
+
+                        function isDuplicate(file) {
+                            return selectedFiles.some(function(existing) {
+                                return existing.name === file.name
+                                    &amp;&amp; existing.size === file.size
+                                    &amp;&amp; existing.lastModified === file.lastModified;
+                            });
+                        }
+
+                        function addFiles(fileListLike) {
+                            Array.from(fileListLike).forEach(function(file) {
+                                if (!isDuplicate(file)) {
+                                    selectedFiles.push(file);
+                                }
+                            });
+                            syncInput();
+                            renderFileList();
+                        }
+
+                        function removeFileAt(index) {
+                            selectedFiles.splice(index, 1);
+                            syncInput();
+                            renderFileList();
+                        }
+
+                        function syncInput() {
+                            const dt = new DataTransfer();
+                            selectedFiles.forEach(function(file) {
+                                dt.items.add(file);
+                            });
+                            fileInput.files = dt.files;
+                        }
+
                         function renderFileList() {
                             fileList.innerHTML = '';
-                            Array.from(fileInput.files).forEach(function(file) {
+                            selectedFiles.forEach(function(file, index) {
                                 const item = document.createElement('div');
                                 item.className = 'wb-file-list-item';
-                                item.innerHTML = '<i class="fa fa-paperclip"></i><span></span>';
+                                item.innerHTML = '<i class="fa fa-paperclip"></i><span></span>'
+                                    + '<button type="button" class="wb-file-list-remove" title="Remove"><i class="fa fa-times"></i></button>';
                                 item.querySelector('span').textContent = file.name;
+                                item.querySelector('.wb-file-list-remove').addEventListener('click', function(ev) {
+                                    ev.preventDefault();
+                                    ev.stopPropagation();
+                                    removeFileAt(index);
+                                });
                                 fileList.appendChild(item);
                             });
                         }
@@ -876,7 +946,17 @@
                             fileInput.click();
                         });
 
-                        fileInput.addEventListener('change', renderFileList);
+                        fileInput.addEventListener('change', function() {
+                            addFiles(fileInput.files);
+                        });
+
+                        const reportForm = document.getElementById('wbReportForm');
+                        if (reportForm) {
+                            reportForm.addEventListener('reset', function() {
+                                selectedFiles = [];
+                                renderFileList();
+                            });
+                        }
 
                         ['dragenter', 'dragover'].forEach(function(evtName) {
                             dropzone.addEventListener(evtName, function(ev) {
@@ -897,8 +977,7 @@
                         dropzone.addEventListener('drop', function(ev) {
                             const dt = ev.dataTransfer;
                             if (dt &amp;&amp; dt.files &amp;&amp; dt.files.length) {
-                                fileInput.files = dt.files;
-                                renderFileList();
+                                addFiles(dt.files);
                             }
                         });
                     })();
