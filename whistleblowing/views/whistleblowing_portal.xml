@@ -4,6 +4,7 @@
     <!-- Public Portal Template -->
     <template id="portal_whistleblowing_form" name="Whistleblowing Report Form">
         <t t-call="web.layout">
+		            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
             <div class="o_portal_layout">
                 <style>
                     :root {
@@ -645,7 +646,7 @@
                                     <input type="checkbox" name="is_anonymous" id="isAnonymous" value="1" checked="checked" class="form-check-input"/>
                                     <label for="isAnonymous" class="form-check-label">
                                         <strong>Submit Anonymously</strong>
-                                        <span class="optional-indicator">(recommended for maximum protection)</span>
+                                        <span class="optional-indicator"></span>
                                     </label>
                                 </div>
                             </div>
