@@ -41,6 +41,13 @@
                         margin-bottom: -40px !important;
                     }
 
+                    .wb-header-logo {
+                        display: block !important;
+                        width: 90px !important;
+                        height: 90px !important;
+                        margin: 0 auto 20px !important;
+                    }
+
                     .wb-header h1 {
                         font-size: 2.5em !important;
                         font-weight: 700 !important;
@@ -614,6 +621,14 @@
                 </style>
                 <div class="wb-header">
                     <div>
+                        <!--
+                            Placeholder logo/avatar: replace
+                            static/src/img/logo-placeholder.svg with the real
+                            logo file whenever it's available (same filename
+                            keeps this working with no further edit needed).
+                        -->
+                        <img src="/whistleblowing/static/src/img/logo-placeholder.svg"
+                             alt="Logo" class="wb-header-logo"/>
                         <h1>Whistleblowing Report</h1>
                         <p style="font-size: 1.1em; opacity: 0.95; margin-bottom: 20px;">
                             Confidential Incident Reporting
