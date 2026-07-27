@@ -3,7 +3,9 @@
 
     <!-- Public Portal Template -->
     <template id="portal_whistleblowing_form" name="Whistleblowing Report Form">
-        <t t-call="web.layout">
+          <t t-call="web.layout">
+		            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+
             <div class="o_portal_layout">
                 <style>
                     :root {
@@ -627,9 +629,8 @@
                             logo file whenever it's available (same filename
                             keeps this working with no further edit needed).
                         -->
-                        <img src="/whistleblowing/static/src/img/logo-placeholder.svg"
-                             alt="Logo" class="wb-header-logo"/>
-                        <h1>Whistleblowing Report</h1>
+                        <img src="/whistleblowing/static/src/img/Saudi2027-02.png" style="height:250px !important;width:250px !important;padding-bottom:0px;" alt="Logo" class="wb-header-logo"/>
+                    
                         <p style="font-size: 1.1em; opacity: 0.95; margin-bottom: 20px;">
                             Confidential Incident Reporting
                         </p>
@@ -660,7 +661,7 @@
                                     <input type="checkbox" name="is_anonymous" id="isAnonymous" value="1" checked="checked" class="form-check-input"/>
                                     <label for="isAnonymous" class="form-check-label">
                                         <strong>Submit Anonymously</strong>
-                                        <span class="optional-indicator">(recommended for maximum protection)</span>
+                                        <span class="optional-indicator"></span>
                                     </label>
                                 </div>
                             </div>
@@ -765,7 +766,7 @@
                                 </div>
                                 <div class="wb-evidence-toggle mb-3">
                                     <div class="form-check">
-                                        <input type="checkbox" name="has_evidence" id="hasEvidence" value="1" class="form-check-input" />
+                                        <input type="checkbox" name="has_evidence" id="hasEvidence" value="1" class="form-check-input"/>
                                         <label for="hasEvidence" class="form-check-label">
                                             I have attachments (emails, documents, screenshots, etc.)
                                         </label>
@@ -784,8 +785,8 @@
                                                         <i class="fa fa-upload me-1"/> Choose Files
                                                     </button>
                                                     <div class="wb-dropzone-hint">PDF, JPG, PNG, DOCX up to 10MB each</div>
-                                                    <input type="file" name="evidence" id="evidence" multiple="multiple" style="display:none;" />
-                                                    <div id="wbFileList" class="wb-file-list"></div>
+                                                    <input type="file" name="evidence" id="evidence" multiple="multiple" style="display:none;"/>
+                                                    <div id="wbFileList" class="wb-file-list"/>
                                                 </div>
                                             </div>
                                             <div class="col-md-4">
@@ -945,8 +946,8 @@
                             selectedFiles.forEach(function(file, index) {
                                 const item = document.createElement('div');
                                 item.className = 'wb-file-list-item';
-                                item.innerHTML = '<i class="fa fa-paperclip"></i><span></span>'
-                                    + '<button type="button" class="wb-file-list-remove" title="Remove"><i class="fa fa-times"></i></button>';
+                                item.innerHTML = '<i class="fa fa-paperclip"/><span/>'
+                                    + '<button type="button" class="wb-file-list-remove" title="Remove"><i class="fa fa-times"/></button>';
                                 item.querySelector('span').textContent = file.name;
                                 item.querySelector('.wb-file-list-remove').addEventListener('click', function(ev) {
                                     ev.preventDefault();
@@ -997,177 +998,6 @@
                         });
                     })();
                 </script>
-            </div>
-        </t>
-    </template>
-
-    <!-- Success Page -->
-    <template id="portal_report_success" name="Report Submitted Successfully">
-        <t t-call="web.layout">
-            <div class="o_portal_layout">
-                <style>
-                    .success-container {
-                        max-width: 600px !important;
-                        margin: 60px auto !important;
-                        text-align: center !important;
-                        padding: 40px !important;
-                        background: white !important;
-                        border-radius: 8px !important;
-                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
-                    }
-
-                    .success-icon {
-                        font-size: 4em !important;
-                        margin-bottom: 20px !important;
-                    }
-
-                    .success-container h2 {
-                        color: #27AE60 !important;
-                        font-size: 2em !important;
-                        margin-bottom: 15px !important;
-                    }
-
-                    .success-container p {
-                        color: #666 !important;
-                        margin-bottom: 20px !important;
-                        line-height: 1.6 !important;
-                    }
-
-                    .reference-box {
-                        background: #F8F9F7 !important;
-                        border-left: 4px solid #1B5E3F !important;
-                        padding: 20px !important;
-                        margin: 30px 0 !important;
-                        text-align: left !important;
-                        border-radius: 4px !important;
-                    }
-
-                    .reference-box label {
-                        color: #666 !important;
-                        font-size: 0.9em !important;
-                        display: block !important;
-                        margin-bottom: 5px !important;
-                    }
-
-                    .reference-box code {
-                        font-size: 1.2em !important;
-                        color: #1B5E3F !important;
-                        font-weight: bold !important;
-                    }
-
-                    .btn {
-                        border-radius: 4px !important;
-                        padding: 10px 24px !important;
-                        font-weight: 500 !important;
-                        cursor: pointer !important;
-                        transition: all 0.3s ease !important;
-                        border: none !important;
-                    }
-
-                    .btn-primary {
-                        background-color: #1B5E3F !important;
-                        color: white !important;
-                        border: 1px solid #1B5E3F !important;
-                    }
-
-                    .btn-primary:hover {
-                        background-color: #0D3B23 !important;
-                        border-color: #0D3B23 !important;
-                    }
-                </style>
-
-                <div class="success-container">
-                    <div class="success-icon">✓</div>
-                    <h2>Report Submitted Successfully</h2>
-                    <p>
-                        Thank you for your integrity and commitment to ethical excellence.
-                        Your report has been received and will be treated with the utmost confidentiality.
-                    </p>
-
-                    <div class="reference-box">
-                        <label>Your Report Reference Number:</label>
-                        <code t-out="reference"></code>
-                        <p style="margin-top: 10px; font-size: 0.9em; color: #999;">
-                            Keep this number for your records.
-                        </p>
-                    </div>
-
-                    <p style="font-size: 0.95em; color: #555;">
-                        A compliance officer will review your report. If you provided your contact information,
-                        you may be contacted for follow-up questions. Your identity is protected if you submitted anonymously.
-                    </p>
-
-                    <a href="/" class="btn btn-primary" style="background: #1B5E3F; border-color: #1B5E3F; margin-top: 20px;">
-                        Return to Home
-                    </a>
-                </div>
-            </div>
-        </t>
-    </template>
-
-    <!-- Error Page -->
-    <template id="portal_report_error" name="Report Submission Error">
-        <t t-call="web.layout">
-            <div class="o_portal_layout">
-                <style>
-                    .error-container {
-                        max-width: 600px !important;
-                        margin: 60px auto !important;
-                        text-align: center !important;
-                        padding: 40px !important;
-                        background: white !important;
-                        border-radius: 8px !important;
-                        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
-                    }
-
-                    .error-icon {
-                        font-size: 4em !important;
-                        color: #E74C3C !important;
-                        margin-bottom: 20px !important;
-                    }
-
-                    .error-container h2 {
-                        color: #E74C3C !important;
-                        font-size: 2em !important;
-                        margin-bottom: 15px !important;
-                    }
-
-                    .error-container p {
-                        color: #666 !important;
-                        margin-bottom: 20px !important;
-                    }
-
-                    .error-box {
-                        background: rgba(231, 76, 60, 0.1) !important;
-                        border-left: 4px solid #E74C3C !important;
-                        padding: 20px !important;
-                        margin: 30px 0 !important;
-                        text-align: left !important;
-                        border-radius: 4px !important;
-                        color: #666 !important;
-                    }
-                </style>
-
-                <div class="error-container">
-                    <div class="error-icon">⚠</div>
-                    <h2>Error Submitting Report</h2>
-                    <p>
-                        We encountered an issue while processing your report. Please try again or contact support.
-                    </p>
-
-                    <div class="error-box">
-                        <strong>Error Details:</strong>
-                        <p t-out="error_message" style="margin-top: 10px;"></p>
-                    </div>
-
-                    <p>
-                        If the problem persists, please contact your Compliance Officer or IT Support.
-                    </p>
-
-                    <a href="/whistleblowing/report" class="btn btn-primary" style="background: #1B5E3F; border-color: #1B5E3F; margin-top: 20px;">
-                        Back to Form
-                    </a>
-                </div>
             </div>
         </t>
     </template>
