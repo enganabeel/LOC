@@ -165,6 +165,7 @@
                     textarea.form-control {
                         resize: vertical !important;
                         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+                        min-height: 150px !important;
                     }
 
                     .form-check {
@@ -275,26 +276,286 @@
                         border-color: #777 !important;
                     }
 
-                    .wb-privacy-notice {
-                        background: rgba(27, 94, 63, 0.05) !important;
-                        border-left: 4px solid #1B5E3F !important;
-                        padding: 20px !important;
-                        margin: 30px 0 !important;
-                        border-radius: 4px !important;
+                    /* Section header with a big round icon + title/subtitle */
+                    .wb-section-header {
+                        display: flex !important;
+                        align-items: center !important;
+                        gap: 16px !important;
+                        margin-bottom: 20px !important;
                     }
 
-                    .wb-privacy-notice h5 {
+                    .wb-round-icon {
+                        flex-shrink: 0 !important;
+                        width: 56px !important;
+                        height: 56px !important;
+                        border-radius: 50% !important;
+                        background: #1B5E3F !important;
+                        color: white !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        font-size: 1.4em !important;
+                    }
+
+                    .wb-section-header-title {
+                        font-size: 1.3em !important;
+                        font-weight: 700 !important;
                         color: #1B5E3F !important;
-                        margin-bottom: 15px !important;
                     }
 
-                    .wb-privacy-notice ul {
-                        margin-left: 20px !important;
+                    .wb-section-header-subtitle {
+                        color: #777 !important;
+                        font-size: 0.9em !important;
+                        margin-top: 2px !important;
                     }
 
-                    .wb-privacy-notice li {
-                        margin-bottom: 8px !important;
+                    .wb-evidence-toggle {
+                        background: #F8F9F7 !important;
+                        border: 1px solid #EEE !important;
+                        border-radius: 6px !important;
+                        padding: 14px 18px !important;
+                    }
+
+                    .wb-evidence-toggle .form-check {
+                        margin-bottom: 0 !important;
+                    }
+
+                    /* Upload card: dropzone + allowed-formats info card */
+                    .wb-upload-card {
+                        border: 1px solid #E8E8E8 !important;
+                        border-radius: 8px !important;
+                        padding: 20px !important;
+                        margin-top: 16px !important;
+                    }
+
+                    .wb-upload-card-title {
+                        font-weight: 700 !important;
+                        color: #1A1A1A !important;
+                        margin-bottom: 14px !important;
+                    }
+
+                    .wb-dropzone {
+                        border: 2px dashed #C9D6CF !important;
+                        border-radius: 8px !important;
+                        padding: 36px 20px !important;
+                        text-align: center !important;
+                        background: #FCFDFC !important;
+                        transition: border-color 0.2s ease, background-color 0.2s ease !important;
+                        position: relative !important;
+                    }
+
+                    .wb-dropzone.wb-dropzone-hover {
+                        border-color: #1B5E3F !important;
+                        background: rgba(27, 94, 63, 0.04) !important;
+                    }
+
+                    .wb-dropzone-icon {
+                        font-size: 2.4em !important;
+                        color: #1B5E3F !important;
+                        opacity: 0.6 !important;
+                        margin-bottom: 12px !important;
+                        display: block !important;
+                    }
+
+                    .wb-dropzone-title {
+                        font-weight: 700 !important;
+                        color: #1A1A1A !important;
+                    }
+
+                    .wb-dropzone-or {
+                        color: #999 !important;
+                        font-size: 0.85em !important;
+                        margin: 6px 0 !important;
+                    }
+
+                    .wb-choose-files-btn {
+                        background: white !important;
+                        border: 1px solid #1B5E3F !important;
+                        color: #1B5E3F !important;
+                        border-radius: 6px !important;
+                        padding: 8px 18px !important;
+                        font-weight: 600 !important;
+                    }
+
+                    .wb-choose-files-btn:hover {
+                        background: rgba(27, 94, 63, 0.08) !important;
+                    }
+
+                    .wb-dropzone-hint {
+                        color: #999 !important;
+                        font-size: 0.82em !important;
+                        margin-top: 12px !important;
+                    }
+
+                    .wb-file-list {
+                        margin-top: 14px !important;
+                        text-align: left !important;
+                    }
+
+                    .wb-file-list-item {
+                        display: flex !important;
+                        align-items: center !important;
+                        gap: 8px !important;
+                        background: white !important;
+                        border: 1px solid #EEE !important;
+                        border-radius: 4px !important;
+                        padding: 6px 10px !important;
+                        margin-bottom: 6px !important;
+                        font-size: 0.88em !important;
+                        color: #333 !important;
+                    }
+
+                    .wb-upload-info-card {
+                        background: #F8F9F7 !important;
+                        border-radius: 8px !important;
+                        padding: 20px !important;
+                        text-align: center !important;
+                        height: 100% !important;
+                    }
+
+                    .wb-upload-info-icon {
+                        width: 44px !important;
+                        height: 44px !important;
+                        border-radius: 50% !important;
+                        background: rgba(27, 94, 63, 0.1) !important;
+                        color: #1B5E3F !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        margin: 0 auto 10px !important;
+                        font-size: 1.1em !important;
+                    }
+
+                    .wb-upload-info-label {
+                        font-weight: 700 !important;
+                        color: #1A1A1A !important;
+                        font-size: 0.9em !important;
+                    }
+
+                    .wb-upload-info-value {
+                        color: #1B5E3F !important;
+                        font-size: 0.85em !important;
+                        margin-bottom: 12px !important;
+                    }
+
+                    .wb-upload-info-card hr {
+                        margin: 12px 0 !important;
+                        border-color: #E0E0E0 !important;
+                    }
+
+                    /* Privacy &amp; Confidentiality card */
+                    .wb-privacy-card {
+                        display: flex !important;
+                        align-items: stretch !important;
+                        gap: 24px !important;
+                        background: white !important;
+                        border: 1px solid #EEE !important;
+                        border-left: 4px solid #1B5E3F !important;
+                        border-radius: 8px !important;
+                        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04) !important;
+                        padding: 28px !important;
+                        margin: 30px 0 !important;
+                    }
+
+                    .wb-privacy-icon-col {
+                        flex-shrink: 0 !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                    }
+
+                    .wb-privacy-icon-badge {
+                        width: 90px !important;
+                        height: 90px !important;
+                        border-radius: 50% !important;
+                        background: rgba(27, 94, 63, 0.06) !important;
+                        border: 2px dashed rgba(27, 94, 63, 0.25) !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                    }
+
+                    .wb-privacy-icon-badge i {
+                        width: 56px !important;
+                        height: 56px !important;
+                        border-radius: 50% !important;
+                        background: #1B5E3F !important;
+                        color: white !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        font-size: 1.4em !important;
+                    }
+
+                    .wb-privacy-card h5 {
+                        color: #1B5E3F !important;
+                        margin-bottom: 6px !important;
+                    }
+
+                    .wb-privacy-subtitle {
+                        color: #666 !important;
+                        margin-bottom: 18px !important;
+                    }
+
+                    .wb-privacy-feature {
+                        text-align: center !important;
+                    }
+
+                    .wb-privacy-feature-icon {
+                        width: 42px !important;
+                        height: 42px !important;
+                        border-radius: 50% !important;
+                        background: #F8F9F7 !important;
+                        color: #1B5E3F !important;
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        margin: 0 auto 8px !important;
+                    }
+
+                    .wb-privacy-feature div:last-child {
                         color: #555 !important;
+                        font-size: 0.82em !important;
+                        line-height: 1.3 !important;
+                    }
+
+                    /* Submit / clear buttons */
+                    .wb-btn-submit, .wb-btn-clear {
+                        border-radius: 6px !important;
+                        padding: 14px 24px !important;
+                        font-weight: 700 !important;
+                        text-transform: uppercase !important;
+                        letter-spacing: 0.03em !important;
+                        cursor: pointer !important;
+                        flex: 1 !important;
+                    }
+
+                    .wb-btn-submit {
+                        background: #1B5E3F !important;
+                        border: 1px solid #1B5E3F !important;
+                        color: white !important;
+                    }
+
+                    .wb-btn-submit:hover {
+                        background: #0D3B23 !important;
+                        border-color: #0D3B23 !important;
+                    }
+
+                    .wb-btn-clear {
+                        background: white !important;
+                        border: 1px solid #DDD !important;
+                        color: #666 !important;
+                    }
+
+                    .wb-btn-clear:hover {
+                        background: #F8F9F7 !important;
+                    }
+
+                    .wb-thankyou {
+                        text-align: center !important;
+                        color: #888 !important;
+                        font-size: 0.88em !important;
+                        margin-top: 18px !important;
                     }
 
                     .wb-footer {
@@ -312,23 +573,6 @@
                     .wb-footer p {
                         color: rgba(255, 255, 255, 0.9) !important;
                     }
-textarea {
-    resize: vertical;
-    min-height: 150px;
-    line-height: 1.5;
-}
-.input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea
-Specificity: (0,1,1)
- {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    font-family: inherit;
-    font-size: 0.95em;
-    transition: all 0.3s ease;
-    background: #FAFAFA;
-}
                     /* Responsive adjustments */
                     @media (max-width: 768px) {
                         .col-md-6 {
@@ -378,7 +622,7 @@ Specificity: (0,1,1)
                                     <input type="checkbox" name="is_anonymous" id="isAnonymous" value="1" checked="checked" class="form-check-input"/>
                                     <label for="isAnonymous" class="form-check-label">
                                         <strong>Submit Anonymously</strong>
-                                        <span class="optional-indicator"/>
+                                        <span class="optional-indicator">(recommended for maximum protection)</span>
                                     </label>
                                 </div>
                             </div>
@@ -391,11 +635,11 @@ Specificity: (0,1,1)
                                     <span class="optional-indicator">(optional)</span>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-3 mb-3">
-                                        <label for="reporterName" class="form-label" style="padding: 0 20px;">Name</label>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="reporterName" class="form-label">Name</label>
                                         <input type="text" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="reporter_name" id="reporterName" class="form-control" placeholder="Your full name"/>
                                     </div>
-                                    <div class="col-md-3 mb-3" style="padding: 0 10px 0;">
+                                    <div class="col-md-6 mb-3">
                                         <label for="reporterPhone" class="form-label">Mobile Number</label>
                                         <input type="tel" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="reporter_phone" id="reporterPhone" class="form-control" placeholder="+966 (XX) XXXX-XXXX"/>
                                     </div>
@@ -421,8 +665,8 @@ Specificity: (0,1,1)
                                         <input type="date" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="date_incident" id="dateIncident" class="form-control" required="required"/>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="location" class="form-label">Location</label>
-                                        <input type="text" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="location" id="location" class="form-control" placeholder="Where did this occur?"/>
+                                        <label for="location" class="form-label">Location <span class="required-indicator">*</span></label>
+                                        <input type="text" style="padding: 12px 14px !important;border: 1px solid var(--border) !important;border-radius: 4px !important;font-family: inherit;font-size: 0.95em !important;background: #FAFAFA !important;" name="location" id="location" class="form-control" placeholder="Where did this occur?" required="required"/>
                                     </div>
                                 </div>
                                 <div class="row">
@@ -474,44 +718,102 @@ Specificity: (0,1,1)
 
                             <!-- Section 5: Evidence -->
                             <div class="wb-section">
-                                <div class="wb-section-title">
-                                    <div class="wb-section-icon">📎</div>
-                                    Supporting Evidence
+                                <div class="wb-section-header">
+                                    <div class="wb-round-icon"><i class="fa fa-shield"/></div>
+                                    <div>
+                                        <div class="wb-section-header-title">Supporting Evidence</div>
+                                        <div class="wb-section-header-subtitle">You can upload any files or documents that support your report.</div>
+                                    </div>
                                 </div>
-                                <div class="form-check mb-3">
-                                    <input type="checkbox" name="has_evidence" id="hasEvidence" value="1" class="form-check-input"/>
-                                    <label for="hasEvidence" class="form-check-label">
-                                        I have attachments (emails, documents, screenshots, etc.)
-                                    </label>
+                                <div class="wb-evidence-toggle mb-3">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="has_evidence" id="hasEvidence" value="1" class="form-check-input" />
+                                        <label for="hasEvidence" class="form-check-label">
+                                            I have attachments (emails, documents, screenshots, etc.)
+                                        </label>
+                                    </div>
                                 </div>
                                 <div id="fileUploadSection" style="display: none;">
-                                    <div class="mb-3">
-                                        <label for="evidence" class="form-label">Upload Files</label>
-                                        <input type="file" name="evidence" id="evidence" class="form-control" multiple="multiple"/>
-                                        <small class="form-text text-muted">PDF, JPG, PNG, DOCX up to 10MB each</small>
+                                    <div class="wb-upload-card">
+                                        <div class="wb-upload-card-title"><i class="fa fa-upload me-2"/>Upload Files</div>
+                                        <div class="row g-3">
+                                            <div class="col-md-8">
+                                                <div class="wb-dropzone" id="wbDropzone">
+                                                    <i class="fa fa-cloud-upload wb-dropzone-icon"/>
+                                                    <div class="wb-dropzone-title">Drag and drop files here</div>
+                                                    <div class="wb-dropzone-or">or</div>
+                                                    <button type="button" class="btn wb-choose-files-btn" id="wbChooseFilesBtn">
+                                                        <i class="fa fa-upload me-1"/> Choose Files
+                                                    </button>
+                                                    <div class="wb-dropzone-hint">PDF, JPG, PNG, DOCX up to 10MB each</div>
+                                                    <input type="file" name="evidence" id="evidence" multiple="multiple" style="display:none;" />
+                                                    <div id="wbFileList" class="wb-file-list"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="wb-upload-info-card">
+                                                    <div class="wb-upload-info-icon"><i class="fa fa-file-text-o"/></div>
+                                                    <div class="wb-upload-info-label">Allowed formats</div>
+                                                    <div class="wb-upload-info-value">PDF, JPG, PNG, DOCX</div>
+                                                    <hr/>
+                                                    <div class="wb-upload-info-label">Max file size</div>
+                                                    <div class="wb-upload-info-value">10MB per file</div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Privacy Notice -->
-                            <div class="wb-privacy-notice">
-                                <h5>🔒 Privacy &amp; Confidentiality</h5>
-                                <p><strong>Your report will be:</strong></p>
-                                <ul>
-                                    <li>Treated as strictly confidential</li>
-                                    <li>Reviewed only by authorized compliance officers</li>
-                                    <li>Protected from unauthorized access</li>
-                                    <li>Investigated thoroughly and impartially</li>
-                                </ul>
+                            <div class="wb-privacy-card">
+                                <div class="wb-privacy-icon-col">
+                                    <div class="wb-privacy-icon-badge">
+                                        <i class="fa fa-lock"/>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5><i class="fa fa-lock me-2"/>Privacy &amp; Confidentiality</h5>
+                                    <p class="wb-privacy-subtitle">Your report will be handled with the highest level of confidentiality.</p>
+                                    <div class="row g-3">
+                                        <div class="col-6 col-md-3">
+                                            <div class="wb-privacy-feature">
+                                                <div class="wb-privacy-feature-icon"><i class="fa fa-user"/></div>
+                                                <div>Treated as strictly confidential</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <div class="wb-privacy-feature">
+                                                <div class="wb-privacy-feature-icon"><i class="fa fa-users"/></div>
+                                                <div>Reviewed only by authorized compliance officers</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <div class="wb-privacy-feature">
+                                                <div class="wb-privacy-feature-icon"><i class="fa fa-shield"/></div>
+                                                <div>Protected from unauthorized access</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <div class="wb-privacy-feature">
+                                                <div class="wb-privacy-feature-icon"><i class="fa fa-search"/></div>
+                                                <div>Investigated thoroughly and impartially</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Buttons -->
                             <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);color: white;    flex: 1;     padding: 14px 28px;     border: none;     border-radius: 4px;     font-size: 1em;     font-weight: 600;     cursor: pointer;     transition: all 0.3s ease;     text-transform: uppercase;     letter-spacing: 0.5px; }">
-                                    Submit Report
+                                <button type="submit" class="btn wb-btn-submit">
+                                    <i class="fa fa-paper-plane me-2"/>Submit Report
                                 </button>
-                                <button type="reset" class="btn btn-secondary" style="flex: 1;padding: 14px 28px;     border: none;     border-radius: 4px;     font-size: 1em;     font-weight: 600;     cursor: pointer;     transition: all 0.3s ease;     text-transform: uppercase;     letter-spacing: 0.5px; }">Clear Form</button>
+                                <button type="reset" class="btn wb-btn-clear">
+                                    <i class="fa fa-times me-2"/>Clear Form
+                                </button>
                             </div>
+                            <p class="wb-thankyou"><i class="fa fa-shield me-1"/>Thank you for helping us maintain a safe and ethical workplace.</p>
                         </form>
                     </div>
                 </div>
@@ -549,6 +851,57 @@ Specificity: (0,1,1)
                             }
                         });
                     });
+
+                    (function() {
+                        const dropzone = document.getElementById('wbDropzone');
+                        const fileInput = document.getElementById('evidence');
+                        const chooseBtn = document.getElementById('wbChooseFilesBtn');
+                        const fileList = document.getElementById('wbFileList');
+                        if (!dropzone || !fileInput) {
+                            return;
+                        }
+
+                        function renderFileList() {
+                            fileList.innerHTML = '';
+                            Array.from(fileInput.files).forEach(function(file) {
+                                const item = document.createElement('div');
+                                item.className = 'wb-file-list-item';
+                                item.innerHTML = '<i class="fa fa-paperclip"></i><span></span>';
+                                item.querySelector('span').textContent = file.name;
+                                fileList.appendChild(item);
+                            });
+                        }
+
+                        chooseBtn.addEventListener('click', function() {
+                            fileInput.click();
+                        });
+
+                        fileInput.addEventListener('change', renderFileList);
+
+                        ['dragenter', 'dragover'].forEach(function(evtName) {
+                            dropzone.addEventListener(evtName, function(ev) {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                dropzone.classList.add('wb-dropzone-hover');
+                            });
+                        });
+
+                        ['dragleave', 'drop'].forEach(function(evtName) {
+                            dropzone.addEventListener(evtName, function(ev) {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                dropzone.classList.remove('wb-dropzone-hover');
+                            });
+                        });
+
+                        dropzone.addEventListener('drop', function(ev) {
+                            const dt = ev.dataTransfer;
+                            if (dt &amp;&amp; dt.files &amp;&amp; dt.files.length) {
+                                fileInput.files = dt.files;
+                                renderFileList();
+                            }
+                        });
+                    })();
                 </script>
             </div>
         </t>
