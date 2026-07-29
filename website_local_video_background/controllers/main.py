@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 import json
+from urllib.parse import quote
 
 from odoo import http
 from odoo.http import request
@@ -37,4 +38,12 @@ class WebsiteLocalVideoBackgroundController(http.Controller):
             'public': True,
             'mimetype': video_file.content_type,
         })
-        return _json({'url': '/web/content/%s' % attachment.id})
+        # Include the filename in the URL (Odoo's own
+        # /web/content/<id>/<filename> route, see addons/web/controllers/
+        # binary.py) so it ends in the real file extension -- both this
+        # module's own "is this a local video file" checks and the fact
+        # that browsers/players often rely on the extension to guess the
+        # format need that, not just the bare /web/content/<id>.
+        return _json({
+            'url': '/web/content/%s/%s' % (attachment.id, quote(video_file.filename)),
+        })

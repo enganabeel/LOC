@@ -17,7 +17,7 @@ background. Everything else (YouTube/Vimeo/Dailymotion/Instagram via URL)
 keeps working exactly as before -- this only adds a new path, it does not
 change the existing one.
 """,
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1',
     'category': 'Website',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
