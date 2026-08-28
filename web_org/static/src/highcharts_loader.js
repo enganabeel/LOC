@@ -28,6 +28,18 @@ export function ensureHighchartsLoaded() {
                 await loadJS('/web_org/static/lib/highcharts/organization.js');
             }
 
+            // Highcharts sanitizes useHTML content through its AST and strips
+            // any attribute not on this allow-list (logging "warning #33"). Our
+            // card templates rely on these data-* hooks, so keep them.
+            const allowed = H.AST?.allowedAttributes;
+            if (allowed) {
+                for (const attr of ['data-open-employees', 'data-dept-name', 'data-select-node']) {
+                    if (!allowed.includes(attr)) {
+                        allowed.push(attr);
+                    }
+                }
+            }
+
             return H;
         })();
     }

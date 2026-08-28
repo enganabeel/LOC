@@ -31,7 +31,6 @@ export class OrgRenderer extends Component {
         this.chart = null;
         this.highcharts = null;
         this.action = useService('action');
-        this._onContainerClick = this._onContainerClick.bind(this);
 
         const { templates = {}, inverted, nodeWidth, nodeHeight, padding } = this.props.archInfo;
         this.nodeWidth = nodeWidth;
@@ -54,12 +53,10 @@ export class OrgRenderer extends Component {
         });
 
         onMounted(() => {
-            this.containerRef.el?.addEventListener('click', this._onContainerClick, true);
             this._renderChart();
         });
 
         onWillUnmount(() => {
-            this.containerRef.el?.removeEventListener('click', this._onContainerClick, true);
             this.chart?.destroy();
             this.chart = null;
         });
@@ -196,46 +193,37 @@ export class OrgRenderer extends Component {
         }
     }
 
-    // Delegated click on the chart: if the user clicked an element carrying
-    // data-open-employees (e.g. the employee-count badge on a department card),
-    // open the related employees instead of selecting the node.
-    _onContainerClick(ev) {
-        const link = ev.target.closest?.('[data-open-employees]');
-        if (!link) {
-            return;
-        }
-        ev.preventDefault();
-        ev.stopPropagation();
-        const recId = parseInt(link.getAttribute('data-open-employees'), 10);
-        if (recId) {
-            this._openEmployees(recId, link.getAttribute('data-dept-name') || '');
-        }
-    }
-
-    // Bind the click directly on each employee badge after Highcharts renders.
-    // We also force pointer-events via inline style so the badge is always the
-    // hit target regardless of the (possibly cached) stylesheet.
-    _wireEmployeeLinks() {
+    // The SVG node reliably receives the click (it sits above the HTML card
+    // layer). To tell an "employee icon" click from a "card" click we hit-test
+    // the click coordinates against the badge's on-screen rectangle — the badge
+    // HTML element is always laid out over the node even though it's behind the
+    // SVG. Returns true when the pointer is inside the badge for `nodeId`.
+    _isBadgeClick(nodeId, event) {
         const el = this.containerRef.el;
         if (!el) {
-            return;
+            return false;
         }
-        el.querySelectorAll('[data-open-employees]').forEach((node) => {
-            node.style.pointerEvents = 'auto';
-            node.style.cursor = 'pointer';
-            if (node.dataset.empBound === '1') {
-                return;
-            }
-            node.dataset.empBound = '1';
-            node.addEventListener('click', (ev) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-                const id = parseInt(node.getAttribute('data-open-employees'), 10);
-                if (id) {
-                    this._openEmployees(id, node.getAttribute('data-dept-name') || '');
-                }
-            });
+        const badge = el.querySelector(`[data-open-employees="${nodeId}"]`);
+        if (!badge) {
+            return false;
+        }
+        let x = event?.clientX;
+        let y = event?.clientY;
+        if (typeof x !== 'number' || typeof y !== 'number') {
+            // Fall back to Highcharts' chart-relative coordinates.
+            const cr = el.getBoundingClientRect();
+            x = cr.left + (event?.chartX ?? -1);
+            y = cr.top + (event?.chartY ?? -1);
+        }
+        const r = badge.getBoundingClientRect();
+        const hit = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        console.debug('[web_org] employee badge hit-test', {
+            nodeId,
+            click: { x, y },
+            badgeRect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+            hit,
         });
+        return hit;
     }
 
     _openEmployees(departmentId, departmentName) {
@@ -437,7 +425,6 @@ export class OrgRenderer extends Component {
                     },
                     render: function () {
                         renderer.selectNodeAndLinks(this, selectedId);
-                        renderer._wireEmployeeLinks();
                     },
                 },
             },
@@ -518,18 +505,22 @@ export class OrgRenderer extends Component {
                     nodePadding: this.padding,
                     point: {
                         events: {
-                            click: function () {
-                                if (this.isNode) {
-                                    // For the department chart, clicking a node opens
-                                    // its employees (like the form's smart button).
-                                    // The HTML card is pointer-events:none (so tooltips
-                                    // work), so the SVG node click is the reliable hook.
-                                    if (renderer.props.model.resModel === 'hr.department') {
-                                        renderer._openEmployees(this.id, this.name);
-                                        return;
-                                    }
-                                    renderer._selectNode(this.id);
+                            click: function (event) {
+                                if (!this.isNode) {
+                                    return;
                                 }
+                                // For the department chart, clicking the employee
+                                // icon opens that department's employees; clicking
+                                // anywhere else on the card selects the node, which
+                                // reveals the toolbar "Open <name>" button.
+                                if (
+                                    renderer.props.model.resModel === 'hr.department' &&
+                                    renderer._isBadgeClick(this.id, event)
+                                ) {
+                                    renderer._openEmployees(this.id, this.name);
+                                    return;
+                                }
+                                renderer._selectNode(this.id);
                             },
                         },
                     },
@@ -539,7 +530,6 @@ export class OrgRenderer extends Component {
 
         setTimeout(() => {
             this.chart?.reflow();
-            this._wireEmployeeLinks();
         });
     }
 }

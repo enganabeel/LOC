@@ -28,7 +28,8 @@
                                 as record.data.<field>. We bind the server-computed
                                 dept_color_class directly instead of an if/elif chain.
                             -->
-                            <div t-attf-class="o_org_dept_card {{ record.data.dept_color_class or 'o_dept_department' }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
+                            <div t-att-data-select-node="record.data.id"
+                                 t-attf-class="o_org_dept_card {{ record.data.dept_color_class or 'o_dept_department' }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
                                 <div class="o_org_dept_head">
                                     <div class="o_org_dept_title fw-bold">
                                         <field name="name"/>
