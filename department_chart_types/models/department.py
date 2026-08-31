@@ -54,3 +54,53 @@ class HrDepartment(models.Model):
         }
         for record in self:
             record.dept_color_class = color_map.get(record.dept_type, 'o_dept_department')
+
+    @api.model
+    def _autotype_pdf_structure(self):
+        """Type the EXISTING departments per the LOC Positional Structure PDF.
+
+        Called from data/department_types.xml via <function>. It only *updates*
+        dept_type on records that already exist - it never creates a department.
+
+          * Board of Directors / CEO / Deputy CEO            -> ceo
+          * Audit, NRC, Cybersecurity, Board Secretary, ...  -> committee
+          * the 6 sectors directly under CEO                 -> sector
+          * departments directly under a sector              -> department
+          * anything deeper under the CEO tree               -> function
+          * everything else (e.g. stock 'Administration')    -> left unchanged
+        """
+        alld = self.with_context(active_test=False).search([])
+
+        ceo_names = {'Board of Directors', 'CEO', 'Deputy CEO'}
+        committee = {
+            'Audit, Risk & Cybersecurity', 'NRC', 'NRC**', 'Audit',
+            'Cybersecurity', 'Board & Committees Secretary',
+        }
+        sector_nm = {
+            'Operations', 'Commercial and Experience', 'Marketing & Communication',
+            'Legal', 'Shared Services', 'Planning',
+        }
+
+        board = alld.filtered(lambda d: d.name == 'Board of Directors' and not d.parent_id)[:1]
+        ceo = alld.filtered(lambda d: d.name == 'CEO' and d.parent_id in board)[:1]
+        sectors = alld.filtered(lambda d: d.name in sector_nm and d.parent_id == ceo)
+        sector_ids = set(sectors.ids)
+        ceo_id = ceo.id if ceo else 0
+
+        for d in alld:
+            if d.name in ceo_names:
+                new_type = 'ceo'
+            elif d.name in committee:
+                new_type = 'committee'
+            elif d.id in sector_ids:
+                new_type = 'sector'
+            elif d.parent_id.id in sector_ids:
+                new_type = 'department'
+            elif (ceo and ('/%d/' % ceo_id) in (d.parent_path or '')) or (d.id == ceo_id):
+                new_type = 'function'
+            else:
+                new_type = None  # unrelated -> keep as-is
+
+            if new_type and d.dept_type != new_type:
+                d.dept_type = new_type
+        return True
