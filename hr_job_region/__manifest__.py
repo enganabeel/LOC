@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'HR Job Position - Region',
-    'version': '18.0.1.0.0',
-    'summary': 'Add a Region field (Saudi Arabia sub-regions) to Job Positions',
+    'name': 'HR Job Position - Region and Venue',
+    'version': '18.0.1.1.0',
+    'summary': 'Add Region (Saudi Arabia sub-regions) and Venue (stadiums) fields to Job Positions',
     'category': 'Human Resources/Recruitment',
     'depends': ['hr_recruitment'],
     'data': [
