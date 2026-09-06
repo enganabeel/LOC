@@ -29,6 +29,28 @@ class HrDepartment(models.Model):
         store=True
     )
 
+    chart_layout = fields.Selection([
+        ('normal', 'Horizontal'),
+        ('hanging', 'Vertical'),
+    ], string='Chart Layout',
+        compute='_compute_chart_layout',
+        store=True,
+        readonly=False,
+        help="How this department's CHILDREN are arranged in the org chart.\n"
+             "Horizontal: children sit side by side in the row below.\n"
+             "Vertical: children are stacked and progressively indented under "
+             "this box. Vertical is inherited by the whole sub-tree unless a "
+             "descendant is set back to Horizontal.\n"
+             "Changing the Department Type recomputes this and discards a "
+             "manual override.")
+
+    chart_column = fields.Integer(
+        string='Chart Row (pin)',
+        default=0,
+        help="0 = automatic. A value > 0 pins this box to that row of the org "
+             "chart AND removes it from its parent's vertical stack. Used to "
+             "keep one child horizontal while its siblings hang.")
+
     @api.depends('dept_type')
     def _compute_type_sequence(self):
         sequence_map = {
@@ -55,6 +77,38 @@ class HrDepartment(models.Model):
         for record in self:
             record.dept_color_class = color_map.get(record.dept_type, 'o_dept_department')
 
+    @api.depends('dept_type')
+    def _compute_chart_layout(self):
+        # 'department' and 'function' would inherit 'hanging' from their sector
+        # anyway; setting it explicitly makes 'normal' a meaningful override -
+        # flipping one department to Horizontal spreads *its* functions side by
+        # side while the department itself still hangs under its sector.
+        layout_map = {
+            'ceo': 'normal',         # Board / CEO / Deputy CEO: horizontal row
+            'committee': 'hanging',  # 'Audit, Risk & Cybersecurity' stacks 'Audit'
+            'sector': 'hanging',     # PDF N-1 -> N-2 vertical indented list
+            'executive': 'hanging',
+            'department': 'hanging',
+            'function': 'hanging',
+        }
+        for record in self:
+            record.chart_layout = layout_map.get(record.dept_type, 'normal')
+
+    def _loc_hanging_span(self, parent, skip=None):
+        """Number of chart rows the hanging descendants of ``parent`` occupy.
+
+        Mirrors the Highcharts organization ``setNodeColumn`` arithmetic: every
+        hanging descendant is given a column of its own, so the span is simply
+        the size of the sub-tree - excluding ``skip``, which is column-pinned
+        and therefore not part of the stack.
+        """
+        total = 0
+        for child in parent.with_context(active_test=False).child_ids:
+            if skip and child.id == skip.id:
+                continue
+            total += 1 + self._loc_hanging_span(child)
+        return total
+
     @api.model
     def _autotype_pdf_structure(self):
         """Type the EXISTING departments per the LOC Positional Structure PDF.
@@ -68,6 +122,10 @@ class HrDepartment(models.Model):
           * departments directly under a sector              -> department
           * anything deeper under the CEO tree               -> function
           * everything else (e.g. stock 'Administration')    -> left unchanged
+
+        It then seeds the chart geometry that dept_type alone cannot express:
+        the Board hangs (so its committees stack vertically beside it) while
+        the CEO / Deputy CEO row is pinned back out of that stack.
         """
         alld = self.with_context(active_test=False).search([])
 
@@ -103,4 +161,41 @@ class HrDepartment(models.Model):
 
             if new_type and d.dept_type != new_type:
                 d.dept_type = new_type
+
+        # --- chart geometry (PDF page 3) ------------------------------------
+        # chart_layout is a stored editable compute keyed on dept_type, so the
+        # sectors, committees and departments are already right by the time we
+        # get here. Only the Board needs an exception: its committees must stack
+        # vertically while the CEO branch stays a horizontal row, and the
+        # Highcharts `layout` option is parent-level only. So the Board hangs,
+        # and the CEO is lifted back out of that stack with an explicit column
+        # pin (Highcharts skips its whole hanging block for a pinned node).
+        if board and ceo:
+            board.chart_layout = 'hanging'
+            ceo.chart_layout = 'normal'
+
+            # The committees that hang off the Board are stacked by the chart
+            # itself. The live data parents some of them under the CEO instead,
+            # where they would land in the sector row - pin those onto the rows
+            # continuing the Board's stack so the whole set still reads as one
+            # committee column, as it does in the PDF.
+            row = self._loc_hanging_span(board, skip=ceo)
+            strays = alld.filtered(
+                lambda d: d.dept_type == 'committee'
+                and ('/%d/' % ceo_id) in (d.parent_path or '')
+            ).sorted(lambda d: (d.type_sequence, d.sequence, d.name or ''))
+            for stray in strays:
+                row += 1
+                # Non-clobbering, unlike the dept_type loop above: re-running
+                # -u keeps whatever row the user tuned by hand.
+                if not stray.chart_column:
+                    stray.chart_column = row
+            if not ceo.chart_column:
+                ceo.chart_column = row + 1
+
+            # Deputy CEO sits on the CEO's own row in the PDF; without a pin it
+            # would drop into the sector row below.
+            deputy = alld.filtered(lambda d: d.name == 'Deputy CEO')[:1]
+            if deputy and not deputy.chart_column:
+                deputy.chart_column = ceo.chart_column
         return True

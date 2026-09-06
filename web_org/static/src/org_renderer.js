@@ -255,13 +255,45 @@ export class OrgRenderer extends Component {
             .replace(/'/g, '&#39;');
     }
 
-    _computeChartSize(depth, maxBreadth, isVertical) {
+    _computeChartSize(depth, maxBreadth, isVertical, hangingDepth = 0) {
+        const { hangingIndent = 0, hangingIndentTranslation } = this.props.archInfo;
+
+        // With hangingIndentTranslation 'shrink' every hanging level costs the
+        // card `hangingIndent` px of usable breadth, so buy the staircase back
+        // per column slot - otherwise deep nodes get squeezed below the design
+        // width and their titles start truncating.
+        const shrinkExtra =
+            isVertical && hangingIndentTranslation === 'shrink' ? hangingDepth * hangingIndent : 0;
+        const slotWidth = this.nodeWidth + this.padding + shrinkExtra;
+
         const baseWidth = isVertical ? maxBreadth : depth;
         const baseHeight = isVertical ? depth : maxBreadth;
 
-        const chartWidth = clamp(baseWidth * (this.nodeWidth + this.padding), 200, 48000);
+        const chartWidth = clamp(
+            baseWidth * (isVertical ? slotWidth : this.nodeWidth + this.padding),
+            200,
+            48000
+        );
         const chartHeight = clamp(baseHeight * (this.nodeHeight + this.padding), 200, 48000);
         return { chartWidth, chartHeight };
+    }
+
+    // Ids of nodes carrying an explicit column pin. Highcharts skips its whole
+    // hanging block for such a node (`!defined(options.column)`), which is the
+    // only way to keep one child out of a hanging parent's vertical stack.
+    _getPinnedColumnIds() {
+        const field = this.props.archInfo.columnFieldName;
+        if (!field || !this.state.inverted) {
+            return new Set();
+        }
+        const ids = new Set();
+        for (const n of this.props.model.data.nodes || []) {
+            const col = n.values?.data?.[field];
+            if (Number.isInteger(col) && col > 0) {
+                ids.add(n.id);
+            }
+        }
+        return ids;
     }
 
     _buildHighchartsNodes(nodes, relatedIds = new Set(), selectedId = null) {
@@ -294,12 +326,39 @@ export class OrgRenderer extends Component {
             if (this.renderCardHtml) {
                 point.cardHtml = this.renderCardHtml(n);
             }
+
+            // Hanging layout only works top-down: in a left->right chart the
+            // per-node `height` above pins shapeArgs.height, so Highcharts eats
+            // the indent out of the card instead of turning it into one. Emit
+            // layout and column together - a pin computed for the hanging
+            // arrangement would leave a hole in a non-hanging chart.
+            if (this.state.inverted) {
+                const { layoutFieldName, columnFieldName } = this.props.archInfo;
+                const layout = layoutFieldName && n.values?.data?.[layoutFieldName];
+                if (layout === 'hanging' || layout === 'normal') {
+                    point.layout = layout;
+                }
+                const column = columnFieldName && n.values?.data?.[columnFieldName];
+                if (Number.isInteger(column) && column > 0) {
+                    point.column = column;
+                }
+            }
             return point;
         });
     }
 
     _buildHighchartsSeries(data, relatedIds = new Set()) {
-        return data.map(([from, to]) => ({
+        const pinned = this._getPinnedColumnIds();
+        // Highcharts' hanging column arithmetic walks fromNode.linksFrom in
+        // series.data order and adds the descendant count of every sibling it
+        // passes - including column-pinned ones. Emitting links to pinned nodes
+        // last keeps them out of their hanging siblings' column maths.
+        // Array#sort is stable, so the remaining order is preserved.
+        const ordered = pinned.size
+            ? [...data].sort((a, b) => (pinned.has(a[1]) ? 1 : 0) - (pinned.has(b[1]) ? 1 : 0))
+            : data;
+
+        return ordered.map(([from, to]) => ({
             from,
             to,
             color: relatedIds.has(from) && relatedIds.has(to) ? '#3b82f6' : 'rgba(0, 0, 0, 0.15)',
@@ -368,6 +427,118 @@ export class OrgRenderer extends Component {
         return result;
     }
 
+    // ---------- Chart options (extension points) ----------
+
+    /**
+     * The `organization` series options. Split out of `_renderChart` so that a
+     * module can tune the chart with a small `patch()` instead of copying the
+     * whole config object.
+     */
+    _getSeriesOptions(seriesData, highNodes) {
+        const {
+            hangingIndent,
+            hangingIndentTranslation,
+            hangingSide,
+            linkType,
+            linkRadius,
+            linkLineWidth,
+        } = this.props.archInfo;
+        const escapeHTML = (txt) => this._escapeHTML(txt);
+
+        return {
+            type: 'organization',
+            states: {
+                select: { color: '#ffcccc', borderColor: '#ff0000', lineWidth: 2 },
+            },
+            data: seriesData,
+            nodes: highNodes,
+            nodeWidth: this.state.inverted ? this.nodeHeight : this.nodeWidth,
+            // Hanging layout: nodes flagged via `layout_field` stack their
+            // children vertically, progressively indented. Defaults match
+            // Highcharts', so views that set none of these are unaffected.
+            hangingIndent,
+            hangingIndentTranslation,
+            hangingSide,
+            linkRadius,
+            linkLineWidth,
+            link: { type: linkType, radius: linkRadius, lineWidth: linkLineWidth },
+            borderColor: '#999999',
+            borderWidth: 1,
+            colorByPoint: false,
+            color: 'white',
+            dataLabels: {
+                useHTML: true,
+                padding: 0,
+                align: 'center',
+                verticalAlign: 'middle',
+                borderWidth: 0,
+                nodeFormatter: function () {
+                    const point = this.point;
+                    const extraClass = `o_org_node--${point.status}`;
+
+                    if (point.cardHtml) {
+                        return `
+                            <div class="o_org_node_inner ${extraClass}">
+                                ${point.cardHtml}
+                            </div>
+                        `;
+                    }
+
+                    const name = escapeHTML(point.name || '');
+                    const imgHtml = point.image
+                        ? `
+                            <div class="o_org_node_img_wrap">
+                                <img src="${point.image}" alt="${name}" class="o_org_node_img"/>
+                            </div>
+                          `
+                        : '';
+
+                    return `
+                        <div class="o_org_node_inner ${extraClass}">
+                            ${imgHtml}
+                            <div class="o_org_node_title">${name}</div>
+                        </div>
+                    `;
+                },
+                style: { textOutline: 'none' },
+            },
+        };
+    }
+
+    _getPlotOptions() {
+        const renderer = this;
+        return {
+            series: {
+                animation: false,
+                linkOpacity: 0.7,
+                cursor: 'pointer',
+                nodeWidth: this.state.inverted ? this.nodeHeight : this.nodeWidth,
+                nodePadding: this.padding,
+                point: {
+                    events: {
+                        click: function (event) {
+                            if (!this.isNode) {
+                                return;
+                            }
+                            // For the department chart, clicking the employee
+                            // icon opens that department's employees; clicking
+                            // anywhere else on the card selects the node, which
+                            // reveals the toolbar "Open <name>" button.
+                            if (
+                                renderer.props.model.resModel === 'hr.department' &&
+                                renderer._isBadgeClick(this.id, event)
+                            ) {
+                                renderer._openEmployees(this.id, this.name);
+                                return;
+                            }
+                            renderer._selectNode(this.id);
+                        },
+                    },
+                },
+            },
+        };
+    }
+
     // ---------- Main render ----------
 
     _renderChart() {
@@ -407,18 +578,35 @@ export class OrgRenderer extends Component {
                     load: function () {
                         const series = this.series[0];
                         const levelCounts = {};
+                        let maxColumn = 0;
+                        let maxHangingDepth = 0;
 
                         (series.nodes || []).forEach((node) => {
                             const level = node.column || 0;
                             levelCounts[level] = (levelCounts[level] || 0) + 1;
+                            if (level > maxColumn) {
+                                maxColumn = level;
+                            }
+                            let hangingDepth = 0;
+                            for (let h = node.hangsFrom; h; h = h.hangsFrom) {
+                                hangingDepth++;
+                            }
+                            if (hangingDepth > maxHangingDepth) {
+                                maxHangingDepth = hangingDepth;
+                            }
                         });
 
-                        const depth = Object.keys(levelCounts).length || 1;
-                        const maxBreadth = Math.max(...Object.values(levelCounts));
+                        // Highcharts pads nodeColumns up to max(column) + 1 and
+                        // spaces rows with plotSize / (nodeColumns.length - 1),
+                        // so counting only *populated* columns under-sizes the
+                        // canvas as soon as hanging or a column pin leaves a gap.
+                        const depth = maxColumn + 1;
+                        const maxBreadth = Math.max(1, ...Object.values(levelCounts));
                         const { chartWidth, chartHeight } = renderer._computeChartSize(
                             depth,
                             maxBreadth,
-                            isVerticalView
+                            isVerticalView,
+                            maxHangingDepth
                         );
                         el.style.width = `${chartWidth}px`;
                         el.style.height = `${chartHeight}px`;
@@ -444,88 +632,9 @@ export class OrgRenderer extends Component {
                 },
             },
 
-            series: [
-                {
-                    type: 'organization',
-                    states: {
-                        select: { color: '#ffcccc', borderColor: '#ff0000', lineWidth: 2 },
-                    },
-                    data: seriesData,
-                    nodes: highNodes,
-                    nodeWidth: this.state.inverted ? this.nodeHeight : this.nodeWidth,
-                    borderColor: '#999999',
-                    borderWidth: 1,
-                    colorByPoint: false,
-                    color: 'white',
-                    dataLabels: {
-                        useHTML: true,
-                        padding: 0,
-                        align: 'center',
-                        verticalAlign: 'middle',
-                        borderWidth: 0,
-                        nodeFormatter: function () {
-                            const point = this.point;
-                            const extraClass = `o_org_node--${point.status}`;
+            series: [this._getSeriesOptions(seriesData, highNodes)],
 
-                            if (point.cardHtml) {
-                                return `
-                                    <div class="o_org_node_inner ${extraClass}">
-                                        ${point.cardHtml}
-                                    </div>
-                                `;
-                            }
-
-                            const name = escapeHTML(point.name || '');
-                            const imgHtml = point.image
-                                ? `
-                                    <div class="o_org_node_img_wrap">
-                                        <img src="${point.image}" alt="${name}" class="o_org_node_img"/>
-                                    </div>
-                                  `
-                                : '';
-
-                            return `
-                                <div class="o_org_node_inner ${extraClass}">
-                                    ${imgHtml}
-                                    <div class="o_org_node_title">${name}</div>
-                                </div>
-                            `;
-                        },
-                        style: { textOutline: 'none' },
-                    },
-                },
-            ],
-
-            plotOptions: {
-                series: {
-                    animation: false,
-                    linkOpacity: 0.7,
-                    cursor: 'pointer',
-                    nodeWidth: this.state.inverted ? this.nodeHeight : this.nodeWidth,
-                    nodePadding: this.padding,
-                    point: {
-                        events: {
-                            click: function (event) {
-                                if (!this.isNode) {
-                                    return;
-                                }
-                                // For the department chart, clicking the employee
-                                // icon opens that department's employees; clicking
-                                // anywhere else on the card selects the node, which
-                                // reveals the toolbar "Open <name>" button.
-                                if (
-                                    renderer.props.model.resModel === 'hr.department' &&
-                                    renderer._isBadgeClick(this.id, event)
-                                ) {
-                                    renderer._openEmployees(this.id, this.name);
-                                    return;
-                                }
-                                renderer._selectNode(this.id);
-                            },
-                        },
-                    },
-                },
-            },
+            plotOptions: this._getPlotOptions(),
         });
 
         setTimeout(() => {
