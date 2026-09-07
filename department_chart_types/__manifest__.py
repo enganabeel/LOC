@@ -10,6 +10,7 @@
         "views/department_views.xml",
         "views/department_org_views.xml",
         "views/menus.xml",
+        "data/department_types.xml",
     ],
     'assets': {
             'web.assets_backend': [

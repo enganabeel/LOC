@@ -77,6 +77,34 @@ export class OrgArchParser {
                 archInfo.nodeHeight = parseInt(node.getAttribute('node_height'), 10) || 160;
                 archInfo.padding = parseInt(node.getAttribute('padding'), 10) || 20;
                 archInfo.inverted = exprToBoolean(node.getAttribute('inverted'));
+
+                // Per-node layout: a field holding 'hanging' or 'normal'. A node set
+                // to 'hanging' stacks its children vertically, progressively indented,
+                // and the whole sub-tree inherits it (Highcharts organization series).
+                if (node.hasAttribute('layout_field')) {
+                    archInfo.layoutFieldName = node.getAttribute('layout_field');
+                    addFieldToFetch(archInfo.layoutFieldName);
+                }
+                // Per-node column pin: an integer field. A value > 0 pins the node to
+                // that column, which also lifts it out of a hanging parent's stack.
+                if (node.hasAttribute('column_field')) {
+                    archInfo.columnFieldName = node.getAttribute('column_field');
+                    addFieldToFetch(archInfo.columnFieldName);
+                }
+
+                // Defaults below mirror Highcharts' own, so views that don't set
+                // these attributes keep rendering exactly as before.
+                archInfo.hangingIndent = parseInt(node.getAttribute('hanging_indent'), 10) || 20;
+                archInfo.hangingIndentTranslation =
+                    node.getAttribute('hanging_indent_translation') || 'inherit';
+                archInfo.hangingSide = node.getAttribute('hanging_side') || 'left';
+                archInfo.linkType = node.getAttribute('link_type') || 'default';
+                archInfo.linkRadius = node.hasAttribute('link_radius')
+                    ? parseInt(node.getAttribute('link_radius'), 10) || 0
+                    : 10;
+                archInfo.linkLineWidth = node.hasAttribute('link_line_width')
+                    ? parseInt(node.getAttribute('link_line_width'), 10) || 0
+                    : 1;
                 return;
             }
 

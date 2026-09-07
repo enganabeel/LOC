@@ -10,6 +10,8 @@
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='parent_id']" position="after">
                     <field name="dept_type"/>
+                    <field name="chart_layout"/>
+                    <field name="chart_column" groups="base.group_system"/>
                     <field name="dept_color_class" invisible="1"/>
                 </xpath>
             </field>

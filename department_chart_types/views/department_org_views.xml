@@ -5,12 +5,29 @@
             <field name="name">hr.department.view.org</field>
             <field name="model">hr.department</field>
             <field name="arch" type="xml">
+                <!--
+                    Shaped after page 3 of the LOC Positional Structure PDF:
+                    top-down (inverted), with the leadership levels in
+                    horizontal rows and everything under a sector - plus the
+                    committees beside the Board - as vertical, progressively
+                    indented "hanging" stacks. Which is which comes from
+                    chart_layout, itself derived from dept_type.
+                -->
                 <org title_field="name"
                      parent_field="parent_id"
                      icon="fa-sitemap"
                      node_width="180"
                      node_height="65"
-                     padding="12">
+                     padding="12"
+                     inverted="1"
+                     layout_field="chart_layout"
+                     column_field="chart_column"
+                     hanging_indent="18"
+                     hanging_indent_translation="shrink"
+                     hanging_side="left"
+                     link_type="default"
+                     link_radius="0"
+                     link_line_width="1">
 
                     <field name="name"/>
                     <field name="parent_id"/>
@@ -18,6 +35,8 @@
                     <field name="total_employee"/>
                     <field name="dept_type"/>
                     <field name="dept_color_class"/>
+                    <field name="chart_layout"/>
+                    <field name="chart_column"/>
 
 
                     <templates>
