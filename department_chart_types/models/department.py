@@ -1,18 +1,38 @@
-from odoo import models, fields, api
+from odoo import _, models, fields, api
+from odoo.exceptions import UserError
+
+# Shared by dept_type and its search-only companion dept_type_branch, so the
+# two always offer exactly the same options.
+DEPT_TYPE_SELECTION = [
+    ('ceo', 'CEO'),
+    ('committee', 'Committee'),
+    ('sector', 'Sector'),
+    ('executive', 'Executive Department'),
+    ('department', 'Department'),
+    ('function', 'Function'),
+]
 
 
 class HrDepartment(models.Model):
     _inherit = 'hr.department'
     _order = 'type_sequence, sequence, name'
 
-    dept_type = fields.Selection([
-        ('ceo', 'CEO'),
-        ('committee', 'Committee'),
-        ('sector', 'Sector'),
-        ('executive', 'Executive Department'),
-        ('department', 'Department'),
-        ('function', 'Function'),
-    ], string='Department Type', default='department', required=True)
+    dept_type = fields.Selection(
+        DEPT_TYPE_SELECTION,
+        string='Department Type', default='department', required=True)
+
+    # Search-only companion to dept_type. Filtering on dept_type alone returns
+    # bare boxes - pick 'Sector' and the chart loses every department and
+    # function hanging under those sectors. This one matches a type *and*
+    # everything below it, so a filtered chart is still a chart.
+    dept_type_branch = fields.Selection(
+        DEPT_TYPE_SELECTION,
+        string='Type & Everything Below',
+        compute='_compute_dept_type_branch',
+        search='_search_dept_type_branch',
+        help="Like Department Type, but a match also pulls in every department "
+             "underneath it, so filtering keeps each matched box together with "
+             "its whole sub-tree.")
 
     type_sequence = fields.Integer(
         string='Type Sequence',
@@ -93,6 +113,40 @@ class HrDepartment(models.Model):
         }
         for record in self:
             record.chart_layout = layout_map.get(record.dept_type, 'normal')
+
+    @api.depends('dept_type')
+    def _compute_dept_type_branch(self):
+        # Not stored and never written: the field exists to carry the sub-tree
+        # search below. Mirroring dept_type keeps it meaningful if it is read.
+        for record in self:
+            record.dept_type_branch = record.dept_type
+
+    def _search_dept_type_branch(self, operator, value):
+        """Expand a type into that type plus its whole sub-tree.
+
+        ``[('dept_type_branch', '=', 'sector')]`` becomes
+        ``[('id', 'in', <every sector and every descendant of one>)]``.
+        """
+        if operator not in ('=', '!=', 'in', 'not in'):
+            raise UserError(_(
+                'Unsupported operator %s for "Type & Everything Below".',
+                operator,
+            ))
+        values = value if isinstance(value, (list, tuple)) else [value]
+        values = [v for v in values if v]
+        negate = operator in ('!=', 'not in')
+
+        if not values:
+            # dept_type is required, so "no type" matches nothing.
+            return [('id', '!=' if negate else '=', False)]
+
+        # Expand with active_test off: an archived department must still relay
+        # its children, and a search for archived records has to find them. The
+        # caller's own domain decides which of these ids survive.
+        all_departments = self.with_context(active_test=False)
+        roots = all_departments.search([('dept_type', 'in', values)])
+        branch = all_departments.search([('id', 'child_of', roots.ids)]) if roots else roots
+        return [('id', 'not in' if negate else 'in', branch.ids)]
 
     def _loc_hanging_span(self, parent, skip=None):
         """Number of chart rows the hanging descendants of ``parent`` occupy.
