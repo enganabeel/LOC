@@ -13,6 +13,8 @@ class HrDepartment(models.Model):
         selection=[
             ('loc_fte', 'LOC FTE'),
             ('outsource', 'Outsource'),
+            ('secondee', 'Secondee'),
+            ('volunteer', 'Volunteer'),
         ],
         string='Source Type',
     )
