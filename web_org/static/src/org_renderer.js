@@ -17,6 +17,13 @@ import { getFormattedValue } from '@web/views/utils';
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 const linkKey = (from, to) => `${from}->${to}`;
 
+// Highcharts' organization series builds its nodes out of the links, so a
+// record with no parent and no children on screen cannot be drawn on its own.
+// The model marks those with a self-link; handing that to Highcharts is what
+// produces a stray loop around a collapsed, zero-height box. Every isolated
+// node is linked from this one invisible anchor instead.
+const ISOLATED_ANCHOR_ID = '__org_isolated_anchor__';
+
 export class OrgRenderer extends Component {
     static template = 'web_org.OrgRenderer';
     static Compiler = KanbanCompiler;
@@ -278,12 +285,21 @@ export class OrgRenderer extends Component {
         return { chartWidth, chartHeight };
     }
 
+    // `column` pins are absolute row numbers, worked out for the chart as a
+    // whole. A search shows a slice of it in which those rows no longer exist:
+    // the pin then leaves a block of empty rows above the box, and Highcharts
+    // collapses the box itself to zero height. So pins apply unfiltered only.
+    get columnPinsEnabled() {
+        const domain = this.props.model.config.domain;
+        return !(Array.isArray(domain) && domain.length);
+    }
+
     // Ids of nodes carrying an explicit column pin. Highcharts skips its whole
     // hanging block for such a node (`!defined(options.column)`), which is the
     // only way to keep one child out of a hanging parent's vertical stack.
     _getPinnedColumnIds() {
         const field = this.props.archInfo.columnFieldName;
-        if (!field || !this.state.inverted) {
+        if (!field || !this.state.inverted || !this.columnPinsEnabled) {
             return new Set();
         }
         const ids = new Set();
@@ -339,9 +355,15 @@ export class OrgRenderer extends Component {
                     point.layout = layout;
                 }
                 const column = columnFieldName && n.values?.data?.[columnFieldName];
-                if (Number.isInteger(column) && column > 0) {
+                if (this.columnPinsEnabled && Number.isInteger(column) && column > 0) {
                     point.column = column;
                 }
+            }
+            // An isolated node is a root of what is on screen, so put it in the
+            // first column: without this it lands one row below its anchor,
+            // reading as the child of nothing.
+            if (n.isolated) {
+                point.column = 0;
             }
             return point;
         });
@@ -358,11 +380,41 @@ export class OrgRenderer extends Component {
             ? [...data].sort((a, b) => (pinned.has(a[1]) ? 1 : 0) - (pinned.has(b[1]) ? 1 : 0))
             : data;
 
-        return ordered.map(([from, to]) => ({
-            from,
-            to,
-            color: relatedIds.has(from) && relatedIds.has(to) ? '#3b82f6' : 'rgba(0, 0, 0, 0.15)',
-        }));
+        return ordered.map(([from, to]) => {
+            if (from === to) {
+                // Isolated node: hang it off the invisible anchor instead of
+                // off itself. `lineWidth: 0` is what keeps the connector from
+                // being drawn - a link colour does not reach its graphic.
+                return {
+                    from: ISOLATED_ANCHOR_ID,
+                    to,
+                    className: 'o_org_link_hidden',
+                    link: { lineWidth: 0 },
+                };
+            }
+            return {
+                from,
+                to,
+                color: relatedIds.has(from) && relatedIds.has(to) ? '#3b82f6' : 'rgba(0, 0, 0, 0.15)',
+            };
+        });
+    }
+
+    /**
+     * The node every isolated box hangs from. Highcharts never creates a node
+     * that appears in no link, so this is what keeps a parentless, childless
+     * record on screen: one pixel thin, transparent, no card, no tooltip.
+     */
+    _buildIsolatedAnchorNode() {
+        return {
+            id: ISOLATED_ANCHOR_ID,
+            name: '',
+            height: 1,
+            color: 'transparent',
+            borderColor: 'transparent',
+            className: 'o_org_node_hidden',
+            dataLabels: { enabled: false },
+        };
     }
 
     selectNodeAndLinks(chart = null, nodeId) {
@@ -382,7 +434,7 @@ export class OrgRenderer extends Component {
 
         const relatedIds = this._getRelated(nodeId);
         series.points.forEach((p) => {
-            if (!p.isNode && p.graphic) {
+            if (!p.isNode && p.graphic && p.from !== ISOLATED_ANCHOR_ID) {
                 const related = relatedIds.has(p.from) && relatedIds.has(p.to);
                 p.graphic.addClass(related ? 'highcharts-path-highlight' : 'highcharts-path-dimmed');
             }
@@ -517,7 +569,7 @@ export class OrgRenderer extends Component {
                 point: {
                     events: {
                         click: function (event) {
-                            if (!this.isNode) {
+                            if (!this.isNode || this.id === ISOLATED_ANCHOR_ID) {
                                 return;
                             }
                             // For the department chart, clicking the employee
@@ -567,6 +619,9 @@ export class OrgRenderer extends Component {
         const relatedIds = this._getRelated(selectedId);
         const seriesData = this._buildHighchartsSeries(links, relatedIds);
         const highNodes = this._buildHighchartsNodes(nodes, relatedIds, selectedId);
+        if (seriesData.some((link) => link.from === ISOLATED_ANCHOR_ID)) {
+            highNodes.push(this._buildIsolatedAnchorNode());
+        }
         const escapeHTML = (txt) => this._escapeHTML(txt);
 
         this.chart = Highcharts.chart(el, {
@@ -581,6 +636,10 @@ export class OrgRenderer extends Component {
                         let maxColumn = 0;
                         let maxHangingDepth = 0;
 
+                        // The isolated anchor is counted like any other node:
+                        // invisible or not, Highcharts gives it a slot in its
+                        // column, and leaving it out of the breadth here is
+                        // what squeezes the real cards below their design width.
                         (series.nodes || []).forEach((node) => {
                             const level = node.column || 0;
                             levelCounts[level] = (levelCounts[level] || 0) + 1;
@@ -625,6 +684,9 @@ export class OrgRenderer extends Component {
                 style: { zIndex: 9999 },
                 formatter: function () {
                     const p = this.point;
+                    if (p.isNode ? p.id === ISOLATED_ANCHOR_ID : p.from === ISOLATED_ANCHOR_ID) {
+                        return false;
+                    }
                     const label = p.isNode
                         ? p.tooltip || p.name
                         : `${p.fromNode.name} → ${p.toNode.name}`;

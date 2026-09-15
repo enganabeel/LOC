@@ -31,7 +31,10 @@
 
                     <field name="name"/>
                     <field name="parent_id"/>
-                    <field name="manager_id"/>
+                    <!-- Gated: a user outside the group gets neither the node
+                         nor the value, since the chart only fetches the fields
+                         its arch declares. -->
+                    <field name="manager_id" groups="department_chart_types.group_show_department_manager"/>
                     <field name="total_employee"/>
                     <field name="dept_type"/>
                     <field name="dept_color_class"/>
@@ -53,7 +56,7 @@
                                     <div class="o_org_dept_title fw-bold">
                                         <field name="name"/>
                                     </div>
-                                    <t t-if="record.data.manager_id">
+                                    <t t-if="record.data.manager_id" groups="department_chart_types.group_show_department_manager">
                                         <div class="o_org_dept_manager">
                                             <i class="fa fa-user me-1"/> <field name="manager_id"/>
                                         </div>

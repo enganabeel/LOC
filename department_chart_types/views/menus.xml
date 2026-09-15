@@ -9,6 +9,8 @@
             <field name="res_model">hr.department</field>
             <field name="view_mode">org,kanban,list,form</field>
             <field name="view_id" ref="hr_department_view_org"/>
+            <!-- Branch-aware name search: see view_department_filter_org. -->
+            <field name="search_view_id" ref="view_department_filter_org"/>
         </record>
 
         <!-- Menu Item -->
