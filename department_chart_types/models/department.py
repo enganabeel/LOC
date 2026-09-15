@@ -34,6 +34,18 @@ class HrDepartment(models.Model):
              "underneath it, so filtering keeps each matched box together with "
              "its whole sub-tree.")
 
+    # Search-only companion to name, same idea as dept_type_branch above.
+    # Typing a department name in the chart's search bar and getting a single
+    # lonely box is not a chart; this one matches a name *and* everything
+    # hanging below it, so "Marketing & Communication" brings its whole branch.
+    name_branch = fields.Char(
+        string='Department & Everything Below',
+        compute='_compute_name_branch',
+        search='_search_name_branch',
+        help="Like Department, but a match also pulls in every department "
+             "underneath it, so searching a name keeps the matched box "
+             "together with its whole sub-tree.")
+
     type_sequence = fields.Integer(
         string='Type Sequence',
         compute='_compute_type_sequence',
@@ -105,7 +117,7 @@ class HrDepartment(models.Model):
         # side while the department itself still hangs under its sector.
         layout_map = {
             'ceo': 'normal',         # Board / CEO / Deputy CEO: horizontal row
-            'committee': 'hanging',  # 'Audit, Risk & Cybersecurity' stacks 'Audit'
+            'committee': 'normal',   # 'Audit' and 'NRC**' sit side by side
             'sector': 'hanging',     # PDF N-1 -> N-2 vertical indented list
             'executive': 'hanging',
             'department': 'hanging',
@@ -148,20 +160,74 @@ class HrDepartment(models.Model):
         branch = all_departments.search([('id', 'child_of', roots.ids)]) if roots else roots
         return [('id', 'not in' if negate else 'in', branch.ids)]
 
-    def _loc_hanging_span(self, parent, skip=None):
-        """Number of chart rows the hanging descendants of ``parent`` occupy.
+    @api.depends('name')
+    def _compute_name_branch(self):
+        # Not stored and never written: the field exists to carry the sub-tree
+        # search below. Mirroring name keeps it meaningful if it is read.
+        for record in self:
+            record.name_branch = record.name
 
-        Mirrors the Highcharts organization ``setNodeColumn`` arithmetic: every
-        hanging descendant is given a column of its own, so the span is simply
-        the size of the sub-tree - excluding ``skip``, which is column-pinned
-        and therefore not part of the stack.
+    # Text operators the search bar can produce, mapped to the positive form
+    # used to find the matching roots plus whether the result must be negated.
+    _NAME_BRANCH_OPERATORS = {
+        '=': ('=', False),
+        '!=': ('=', True),
+        'like': ('like', False),
+        'not like': ('like', True),
+        'ilike': ('ilike', False),
+        'not ilike': ('ilike', True),
+        '=like': ('=like', False),
+        '=ilike': ('=ilike', False),
+        'in': ('in', False),
+        'not in': ('in', True),
+    }
+
+    def _search_name_branch(self, operator, value):
+        """Expand a name match into the matches plus their whole sub-trees.
+
+        ``[('name_branch', 'ilike', 'Marketing & Communication')]`` becomes
+        ``[('id', 'in', <that department and every descendant of it>)]``.
         """
-        total = 0
-        for child in parent.with_context(active_test=False).child_ids:
-            if skip and child.id == skip.id:
-                continue
-            total += 1 + self._loc_hanging_span(child)
-        return total
+        root_operator, negate = self._NAME_BRANCH_OPERATORS.get(operator, (None, False))
+        if not root_operator:
+            raise UserError(_(
+                'Unsupported operator %s for "Department & Everything Below".',
+                operator,
+            ))
+
+        # Expand with active_test off, exactly as _search_dept_type_branch does:
+        # an archived department must still relay its children. The caller's own
+        # domain decides which of these ids survive.
+        all_departments = self.with_context(active_test=False)
+        roots = all_departments.search([('name', root_operator, value)])
+        branch = all_departments.search([('id', 'child_of', roots.ids)]) if roots else roots
+        return [('id', 'not in' if negate else 'in', branch.ids)]
+
+    def _loc_branch_last_row(self, parent, row=0, skip=None):
+        """Index of the last chart row the descendants of ``parent`` reach.
+
+        Mirrors the Highcharts organization ``setNodeColumn`` arithmetic, which
+        follows each node's layout: a Vertical parent gives every descendant a
+        row of its own, one after another, while a Horizontal parent puts all
+        of its children on the single row below it. ``skip`` and column-pinned
+        children are left out - Highcharts lifts a pinned node out of its
+        parent's block entirely.
+        """
+        children = [
+            child
+            for child in parent.with_context(active_test=False).child_ids
+            if not (skip and child.id == skip.id) and not child.chart_column
+        ]
+        if not children:
+            return row
+
+        if parent.chart_layout == 'hanging':
+            cursor = row
+            for child in children:
+                cursor = self._loc_branch_last_row(child, cursor + 1, skip)
+            return cursor
+
+        return max(self._loc_branch_last_row(child, row + 1, skip) for child in children)
 
     @api.model
     def _autotype_pdf_structure(self):
@@ -178,8 +244,9 @@ class HrDepartment(models.Model):
           * everything else (e.g. stock 'Administration')    -> left unchanged
 
         It then seeds the chart geometry that dept_type alone cannot express:
-        the Board hangs (so its committees stack vertically beside it) while
-        the CEO / Deputy CEO row is pinned back out of that stack.
+        the Board and its committees are laid out in horizontal rows, the
+        committees parented under the CEO are pinned onto the rows continuing
+        that block, and the CEO / Deputy CEO row is pinned below it.
         """
         alld = self.with_context(active_test=False).search([])
 
@@ -216,40 +283,58 @@ class HrDepartment(models.Model):
             if new_type and d.dept_type != new_type:
                 d.dept_type = new_type
 
-        # --- chart geometry (PDF page 3) ------------------------------------
+        # --- chart geometry -------------------------------------------------
         # chart_layout is a stored editable compute keyed on dept_type, so the
-        # sectors, committees and departments are already right by the time we
-        # get here. Only the Board needs an exception: its committees must stack
-        # vertically while the CEO branch stays a horizontal row, and the
-        # Highcharts `layout` option is parent-level only. So the Board hangs,
-        # and the CEO is lifted back out of that stack with an explicit column
-        # pin (Highcharts skips its whole hanging block for a pinned node).
+        # sectors and departments are already right by the time we get here.
+        # The committee side is written through instead of left to the compute:
+        # a stored compute does not re-run just because its mapping changed in
+        # the code, so a committee typed before committees became Horizontal
+        # still carries 'hanging' in the database. The Board goes with them -
+        # its Vertical setting existed only to stack the committees beside it.
         if board and ceo:
-            board.chart_layout = 'hanging'
+            board.chart_layout = 'normal'
             ceo.chart_layout = 'normal'
+            restack = alld.filtered(
+                lambda d: d.dept_type == 'committee' and d.chart_layout != 'normal'
+            )
+            restack.chart_layout = 'normal'
 
-            # The committees that hang off the Board are stacked by the chart
-            # itself. The live data parents some of them under the CEO instead,
-            # where they would land in the sector row - pin those onto the rows
-            # continuing the Board's stack so the whole set still reads as one
-            # committee column, as it does in the PDF.
-            row = self._loc_hanging_span(board, skip=ceo)
+            # A committee whose parent already sits inside the Board's branch
+            # is placed by the chart on its own. A pin left on one from an
+            # earlier run - a re-parent away from the CEO is the usual cause -
+            # silently overrides its parent's layout: Highcharts lifts a pinned
+            # node out of its parent's block, so the box lands on a row of its
+            # own instead of beside the siblings it belongs with.
+            settled = alld.filtered(
+                lambda d: d.dept_type == 'committee'
+                and ('/%d/' % ceo_id) not in (d.parent_path or '')
+                and d.chart_column
+            )
+            settled.chart_column = 0
+
+            # The committees under the Board are placed by the chart itself.
+            # The live data parents some of them under the CEO instead, where
+            # they would land in the sector row - pin those onto the rows
+            # continuing the committee block, so the whole set still reads
+            # together as it does in the PDF, and close with the CEO row.
+            #
+            # These rows are always recomputed rather than kept from an earlier
+            # run: how many rows the committee block occupies depends on its
+            # layout, so a value stored under a different layout is exactly
+            # what leaves empty rows in the middle of the chart.
+            row = self._loc_branch_last_row(board, 0, skip=ceo)
             strays = alld.filtered(
                 lambda d: d.dept_type == 'committee'
                 and ('/%d/' % ceo_id) in (d.parent_path or '')
             ).sorted(lambda d: (d.type_sequence, d.sequence, d.name or ''))
             for stray in strays:
                 row += 1
-                # Non-clobbering, unlike the dept_type loop above: re-running
-                # -u keeps whatever row the user tuned by hand.
-                if not stray.chart_column:
-                    stray.chart_column = row
-            if not ceo.chart_column:
-                ceo.chart_column = row + 1
+                stray.chart_column = row
+            ceo.chart_column = row + 1
 
             # Deputy CEO sits on the CEO's own row in the PDF; without a pin it
             # would drop into the sector row below.
             deputy = alld.filtered(lambda d: d.name == 'Deputy CEO')[:1]
-            if deputy and not deputy.chart_column:
+            if deputy:
                 deputy.chart_column = ceo.chart_column
         return True

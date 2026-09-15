@@ -8,6 +8,7 @@
     "depends": ["base", "hr", "web_org", "web_editor"],
     "data": [
         "security/ir.model.access.csv",
+        "security/department_security.xml",
         "views/department_views.xml",
         "views/department_search_views.xml",
         "views/department_org_views.xml",

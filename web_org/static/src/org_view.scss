@@ -164,3 +164,11 @@
 .highcharts-tooltip {
   z-index: 9999 !important;
 }
+
+/* The invisible anchor that keeps isolated nodes renderable, and the connectors
+   running from it - see ISOLATED_ANCHOR_ID in org_renderer.js. Already drawn
+   transparent and zero-width; this makes sure nothing catches a hover either. */
+.o_org_node_hidden,
+.o_org_link_hidden {
+  display: none;
+}
