@@ -64,6 +64,14 @@
 .o_org_chart_area {
   position: relative;
   min-width: 100%;
+
+  /* While filtered the chart uses its own compact computed width; don't
+     stretch it to the full wrapper width (which makes hanging boxes span
+     the whole page), and center the compact chart horizontally. */
+  &.o_org_filtered {
+    min-width: 0;
+    margin-inline: auto;
+  }
 }
 
 /* Card content inside the SVG rectangle */

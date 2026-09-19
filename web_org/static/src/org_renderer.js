@@ -24,6 +24,17 @@ const linkKey = (from, to) => `${from}->${to}`;
 // node is linked from this one invisible anchor instead.
 const ISOLATED_ANCHOR_ID = '__org_isolated_anchor__';
 
+// When a search filter is active the chart shows only a slice of the tree
+// (e.g. one department "& everything below"). At the full design box size a
+// deep slice still fills the whole page, so shrink the boxes while filtered
+// to keep the filtered view compact and readable.
+const FILTERED_NODE_SCALE = 0.6;
+
+// In the Vertical (hanging) layout every department sits alone on its row and
+// otherwise stretches to the full page width. While filtered, cap the chart to
+// this width (plus the hanging-indent staircase) so the boxes stay compact.
+const FILTERED_VERTICAL_WIDTH = 700;
+
 export class OrgRenderer extends Component {
     static template = 'web_org.OrgRenderer';
     static Compiler = KanbanCompiler;
@@ -40,6 +51,12 @@ export class OrgRenderer extends Component {
         this.action = useService('action');
 
         const { templates = {}, inverted, nodeWidth, nodeHeight, padding } = this.props.archInfo;
+        // Base (design) sizes from the view arch. The effective sizes used to
+        // draw are derived from these each render, shrunk while a filter is
+        // active - see `_applyNodeSizing`.
+        this.baseNodeWidth = nodeWidth;
+        this.baseNodeHeight = nodeHeight;
+        this.basePadding = padding;
         this.nodeWidth = nodeWidth;
         this.nodeHeight = nodeHeight;
         this.padding = padding;
@@ -276,13 +293,42 @@ export class OrgRenderer extends Component {
         const baseWidth = isVertical ? maxBreadth : depth;
         const baseHeight = isVertical ? depth : maxBreadth;
 
-        const chartWidth = clamp(
+        const chartHeight = clamp(baseHeight * (this.nodeHeight + this.padding), 200, 48000);
+
+        let chartWidth = clamp(
             baseWidth * (isVertical ? slotWidth : this.nodeWidth + this.padding),
             200,
             48000
         );
-        const chartHeight = clamp(baseHeight * (this.nodeHeight + this.padding), 200, 48000);
+
+        // Filtered + Vertical: a narrow hanging slice is one box per row, so its
+        // natural width is tiny and CSS `min-width: 100%` would stretch every
+        // box across the page. Give it a comfortable floor (the boxes are
+        // centered by the `o_org_filtered` class, which also drops that
+        // min-width). A wider filtered tree keeps its larger natural width, so
+        // its boxes are never crushed below design size.
+        if (isVertical && this.isFiltered) {
+            chartWidth = Math.max(chartWidth, FILTERED_VERTICAL_WIDTH + hangingDepth * hangingIndent);
+        }
+
         return { chartWidth, chartHeight };
+    }
+
+    // True when a search filter is narrowing the chart to a slice of the tree.
+    get isFiltered() {
+        const domain = this.props.model.config.domain;
+        return Array.isArray(domain) && domain.length > 0;
+    }
+
+    // Derive the effective box sizes for this render: full design size normally,
+    // shrunk while a filter is active so a deep filtered slice stays compact
+    // instead of stretching over the whole page. Everything downstream reads
+    // `this.nodeWidth/nodeHeight/padding`, so setting them here is enough.
+    _applyNodeSizing() {
+        const scale = this.isFiltered ? FILTERED_NODE_SCALE : 1;
+        this.nodeWidth = Math.round(this.baseNodeWidth * scale);
+        this.nodeHeight = Math.round(this.baseNodeHeight * scale);
+        this.padding = Math.round(this.basePadding * scale);
     }
 
     // `column` pins are absolute row numbers, worked out for the chart as a
@@ -290,8 +336,7 @@ export class OrgRenderer extends Component {
     // the pin then leaves a block of empty rows above the box, and Highcharts
     // collapses the box itself to zero height. So pins apply unfiltered only.
     get columnPinsEnabled() {
-        const domain = this.props.model.config.domain;
-        return !(Array.isArray(domain) && domain.length);
+        return !this.isFiltered;
     }
 
     // Ids of nodes carrying an explicit column pin. Highcharts skips its whole
@@ -598,6 +643,14 @@ export class OrgRenderer extends Component {
 
         const el = this.containerRef.el;
         if (!el) return;
+
+        // Size the boxes for this render (shrunk while filtered) before any
+        // node/option is built from this.nodeWidth/nodeHeight/padding.
+        this._applyNodeSizing();
+
+        // Let the filtered view keep its compact computed width instead of
+        // being stretched to full width by the chart area's `min-width: 100%`.
+        el.classList.toggle('o_org_filtered', this.isFiltered);
 
         const links = this.links;
         const nodes = this.nodes || [];
