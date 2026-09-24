@@ -20,21 +20,32 @@ department hierarchy:
   built with plain HTML, as a fallback that needs no extra view type.
 - A printable QWeb PDF report, in the same visual style as the Department
   Tree report.
+
+Also adds "Positional Structure" (Employees > Reporting): an org-chart
+view of Job Positions using the "org" view type from web_org, structured
+by Reports To -- the same card-based chart as department_chart_types'
+Departments Org Chart, adapted for hr.job.
 """,
     'version': '18.0.1.0.0',
     'category': 'Human Resources',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
     'license': 'LGPL-3',
-    'depends': ['hr_recruitment'],
+    'depends': ['hr_recruitment', 'web_org'],
     'data': [
         'views/hr_job_views.xml',
         'views/hr_job_hierarchy_templates.xml',
         'views/hr_job_native_hierarchy_views.xml',
+        'views/hr_job_org_views.xml',
         'reports/hr_job_hierarchy_report.xml',
         'reports/hr_job_by_department_report.xml',
         'views/hr_job_hierarchy_menus.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'hr_job_hierarchy/static/src/scss/org_view.scss',
+        ],
+    },
     'installable': True,
     'application': False,
     'auto_install': False,
