@@ -18,10 +18,14 @@ class HrJob(models.Model):
             ('normal', 'Horizontal'),
             ('hanging', 'Vertical'),
         ],
-        string='Chart Layout', default='normal',
+        string='Chart Layout',
         help="How this position's direct reports are arranged in the Positional Structure "
              "org chart.\nHorizontal: they sit side by side in the row below.\n"
-             "Vertical: they are stacked and progressively indented under this box.",
+             "Vertical: they are stacked and progressively indented under this box, and "
+             "so is everything further below them, unless one of them is set back to "
+             "Horizontal.\nLeft blank: follows whatever the nearest ancestor above it "
+             "set (Highcharts' own inheritance) -- deliberately not defaulted to "
+             "Horizontal, which would block that inheritance for every node.",
     )
 
     @api.constrains('parent_id')
