@@ -21,7 +21,7 @@ department hierarchy:
 - A printable QWeb PDF report, in the same visual style as the Department
   Tree report.
 """,
-    'version': '18.0.1.0.2',
+    'version': '18.0.1.0.3',
     'category': 'Human Resources',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
