@@ -22,6 +22,12 @@ class HrDepartment(models.Model):
         string='Available',
         help='Marked departments are highlighted light yellow on the Department Structure org chart.',
     )
+    job_list_text = fields.Text(
+        string='Job Positions (list)', compute='_compute_job_list_text',
+        help='Distinct job position titles in this department, with a count for any '
+             'title held by more than one job record, one per line. Shown on the '
+             '"Jobs by Department" org chart card.',
+    )
 
     @api.depends('parent_id', 'parent_id.hierarchy_level')
     def _compute_hierarchy_level(self):
@@ -44,6 +50,19 @@ class HrDepartment(models.Model):
         counts = {department.id: count for department, count in job_data}
         for department in self:
             department.job_count = counts.get(department.id, 0)
+
+    def _compute_job_list_text(self):
+        title_data = self.env['hr.job']._read_group(
+            [('department_id', 'in', self.ids), ('active', '=', True)],
+            ['department_id', 'name'], ['__count'],
+        )
+        titles_by_dept = {}
+        for department, name, count in title_data:
+            titles_by_dept.setdefault(department.id, []).append((name or _('(untitled)'), count))
+        for department in self:
+            titles = sorted(titles_by_dept.get(department.id, []))
+            lines = [f'{name} x{count}' if count > 1 else name for name, count in titles]
+            department.job_list_text = '\n'.join(f'• {line}' for line in lines)
 
     def action_view_department_jobs(self):
         self.ensure_one()
