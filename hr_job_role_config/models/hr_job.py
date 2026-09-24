@@ -12,6 +12,10 @@ class HrJob(models.Model):
         selection=[
             ('onboarded', 'Onboarded'),
             ('not_deployed', 'Not Deployed for Tournament'),
+            ('filled', 'Filled'),
+            ('vacant', 'Vacant'),
+            ('replacement', 'Replacement'),
+            ('onboarding', 'Onboarding'),
         ],
         string='Role Status',
     )

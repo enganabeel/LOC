@@ -13,6 +13,16 @@ class HrJob(models.Model):
     )
     child_ids = fields.One2many('hr.job', 'parent_id', string='Direct Reports')
     color = fields.Integer(string='Color Index', default=0)
+    chart_layout = fields.Selection(
+        selection=[
+            ('normal', 'Horizontal'),
+            ('hanging', 'Vertical'),
+        ],
+        string='Chart Layout', default='normal',
+        help="How this position's direct reports are arranged in the Positional Structure "
+             "org chart.\nHorizontal: they sit side by side in the row below.\n"
+             "Vertical: they are stacked and progressively indented under this box.",
+    )
 
     @api.constrains('parent_id')
     def _check_parent_id_recursion(self):
