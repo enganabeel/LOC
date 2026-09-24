@@ -101,3 +101,78 @@
     color: #4A3F0A !important;
 }
 .o_org_job_card.o_org_job_available .o_org_job_department { color: #6B5B0F !important; }
+
+/*
+ * Card styling for the "Department Structure" org chart (hr.department),
+ * the department-side equivalent of the job card above -- same structural
+ * rules, same 5-band level palette, same Available override.
+ */
+
+.o_org_dept_level_card {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 4px 6px !important;
+    overflow: hidden;
+    line-height: 1.1;
+
+    .o_org_dept_level_title {
+        color: inherit !important;
+        font-size: 11px;
+        font-weight: 700;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .o_org_dept_level_badge {
+        font-size: 9px;
+        padding: 2px 6px;
+        background-color: #ffffff;
+        color: #212529 !important;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+}
+
+.o_org_dept_level_card.o_org_dept_level_0 {
+    background-color: #0D3B23 !important;
+    border: 2px solid #0A2E21 !important;
+    border-top: 6px solid #072319 !important;
+    color: #ffffff !important;
+}
+
+.o_org_dept_level_card.o_org_dept_level_1 {
+    background-color: #1B5E3F !important;
+    border: 2px solid #14472F !important;
+    border-top: 6px solid #0D3B23 !important;
+    color: #ffffff !important;
+}
+
+.o_org_dept_level_card.o_org_dept_level_2 {
+    background-color: #E3EEE7 !important;
+    border: 2px solid #6FA98A !important;
+    border-top: 6px solid #1B5E3F !important;
+    color: #0D3B23 !important;
+}
+
+.o_org_dept_level_card.o_org_dept_level_3 {
+    background-color: #F3F8F5 !important;
+    border: 2px solid #C9D6CF !important;
+    border-top: 6px solid #6FA98A !important;
+    color: #0D3B23 !important;
+}
+
+.o_org_dept_level_card.o_org_dept_level_4 {
+    background-color: #ffffff !important;
+    border: 2px solid #E4EAE7 !important;
+    border-top: 6px solid #C9D6CF !important;
+    color: #444444 !important;
+}
+
+.o_org_dept_level_card.o_org_dept_level_available {
+    background-color: #FFF7D6 !important;
+    border: 2px solid #E6C947 !important;
+    border-top: 6px solid #D4AF37 !important;
+    color: #4A3F0A !important;
+}
