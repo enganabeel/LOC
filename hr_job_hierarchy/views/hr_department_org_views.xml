@@ -77,6 +77,77 @@
               groups="hr.group_hr_user"
               sequence="62"/>
 
+    <!--
+        "Jobs by Department": org-chart view grouping Job Positions by
+        department instead of Reports To. The org widget's parent_field
+        must be self-referential on the bound model, so a single tree
+        cannot mix hr.department and hr.job nodes: this is bound to
+        hr.department (same tree as Department Structure above), with the
+        card showing the department's job_count instead of employee
+        headcount. The badge is informational only (not clickable, unlike
+        the department chart's employee badge, which web_org only wires
+        up for a data-open-employees attribute). Select a department and
+        use the "Open" toolbar button, then its Job Positions smart
+        button (added below), to see the actual list.
+    -->
+    <record id="hr_department_view_org_jobs" model="ir.ui.view">
+        <field name="name">hr.department.view.org.jobs</field>
+        <field name="model">hr.department</field>
+        <field name="arch" type="xml">
+            <org title_field="name"
+                 parent_field="parent_id"
+                 icon="fa-briefcase"
+                 node_width="180"
+                 node_height="65"
+                 padding="12"
+                 inverted="1"
+                 layout_field="chart_layout"
+                 link_type="default"
+                 link_radius="0"
+                 link_line_width="1">
+
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="job_count"/>
+                <field name="chart_layout"/>
+                <field name="chart_color_class"/>
+                <field name="is_available"/>
+
+                <templates>
+                    <t t-name="org-box">
+                        <div t-att-data-select-node="record.data.id"
+                             t-attf-class="o_org_dept_level_card {{ record.data.is_available and 'o_org_dept_level_available' or (record.data.chart_color_class or 'o_org_dept_level_0') }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
+                            <div class="o_org_dept_level_head">
+                                <div class="o_org_dept_level_title fw-bold">
+                                    <field name="name"/>
+                                </div>
+                            </div>
+                            <t t-if="record.data.job_count">
+                                <span class="badge o_org_dept_level_badge" title="Job positions in this department">
+                                    <i class="fa fa-briefcase me-1"/> <field name="job_count"/>
+                                </span>
+                            </t>
+                        </div>
+                    </t>
+                </templates>
+            </org>
+        </field>
+    </record>
+
+    <record id="hr_department_action_org_jobs" model="ir.actions.act_window">
+        <field name="name">Jobs by Department</field>
+        <field name="res_model">hr.department</field>
+        <field name="view_mode">org,kanban,list,form</field>
+        <field name="view_id" ref="hr_department_view_org_jobs"/>
+    </record>
+
+    <menuitem id="menu_hr_department_org_jobs"
+              name="Jobs by Department"
+              parent="hr.hr_menu_hr_reports"
+              action="hr_department_action_org_jobs"
+              groups="hr.group_hr_user"
+              sequence="63"/>
+
     <record id="view_department_form_inherit_available" model="ir.ui.view">
         <field name="name">hr.department.form.inherit.available</field>
         <field name="model">hr.department</field>
@@ -84,6 +155,11 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='parent_id']" position="after">
                 <field name="is_available"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" name="action_view_department_jobs" type="object" icon="fa-briefcase">
+                    <field string="Job Positions" name="job_count" widget="statinfo"/>
+                </button>
             </xpath>
         </field>
     </record>
