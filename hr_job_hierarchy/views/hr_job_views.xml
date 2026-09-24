@@ -8,6 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='department_id']" position="after">
                 <field name="parent_id"/>
+                <field name="chart_layout"/>
             </xpath>
         </field>
     </record>
