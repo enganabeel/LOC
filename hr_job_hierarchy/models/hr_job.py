@@ -28,6 +28,29 @@ class HrJob(models.Model):
              "Horizontal, which would block that inheritance for every node.",
     )
 
+    hierarchy_level = fields.Integer(
+        string='Hierarchy Level', compute='_compute_hierarchy_level', store=True,
+        help='Depth in the Reports-To chain: 0 for a position with no parent, '
+             'parent\'s level + 1 otherwise.',
+    )
+    chart_color_class = fields.Char(
+        string='Chart Color Class', compute='_compute_chart_color_class', store=True,
+        help='CSS class for the Positional Structure org chart card, derived from '
+             'hierarchy_level (capped at 4, so anything 4 levels below a root shares '
+             'the deepest color band).',
+    )
+
+    @api.depends('parent_id', 'parent_id.hierarchy_level')
+    def _compute_hierarchy_level(self):
+        for job in self:
+            job.hierarchy_level = (job.parent_id.hierarchy_level + 1) if job.parent_id else 0
+
+    @api.depends('hierarchy_level')
+    def _compute_chart_color_class(self):
+        for job in self:
+            level = min(job.hierarchy_level or 0, 4)
+            job.chart_color_class = f'o_org_job_level_{level}'
+
     @api.constrains('parent_id')
     def _check_parent_id_recursion(self):
         if not self._check_recursion():

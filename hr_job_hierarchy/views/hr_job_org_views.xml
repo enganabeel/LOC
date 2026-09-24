@@ -6,10 +6,12 @@
         by the "Reports To" field (parent_id/child_ids, added earlier in
         this module) rather than the department tree. Same org view type
         (from web_org) and card pattern as department_chart_types' own
-        Departments Org Chart, adapted for hr.job: no per-type coloring,
-        since jobs don't have an equivalent to dept_type. chart_layout
-        (Horizontal/Vertical) is its own field here, same as department's,
-        so the per-node hanging layout still works.
+        Departments Org Chart, adapted for hr.job: colored by hierarchy_level
+        (depth in the Reports-To chain) via the computed chart_color_class,
+        instead of department's dept_type, since jobs don't have an equivalent
+        categorization to color by. chart_layout (Horizontal/Vertical) is
+        its own field here, same as department's, so the per-node hanging
+        layout still works.
     -->
     <record id="hr_job_view_org" model="ir.ui.view">
         <field name="name">hr.job.view.org</field>
@@ -32,15 +34,18 @@
                 <field name="department_id"/>
                 <field name="no_of_employee"/>
                 <field name="chart_layout"/>
+                <field name="chart_color_class"/>
 
                 <templates>
                     <t t-name="org-box">
                         <!--
                             Same record shape as the department card: field
-                            values are read as record.data.<field>.
+                            values are read as record.data.<field>. Color
+                            class is bound directly, same as department's
+                            dept_color_class.
                         -->
                         <div t-att-data-select-node="record.data.id"
-                             class="o_org_job_card p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
+                             t-attf-class="o_org_job_card {{ record.data.chart_color_class or 'o_org_job_level_0' }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
                             <div class="o_org_job_head">
                                 <div class="o_org_job_title fw-bold">
                                     <field name="name"/>
