@@ -1,0 +1,12 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Odoo / editor noise
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.log
