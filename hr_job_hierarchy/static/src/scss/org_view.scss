@@ -17,10 +17,6 @@
     padding: 4px 6px !important;
     overflow: hidden;
     line-height: 1.1;
-    background-color: #E3EEE7 !important;
-    border: 2px solid #1B5E3F !important;
-    border-top: 6px solid #0D3B23 !important;
-    color: #0D3B23 !important;
 
     .o_org_job_title {
         color: inherit !important;
@@ -48,4 +44,51 @@
         color: #212529 !important;
         border: 1px solid rgba(0, 0, 0, 0.2);
     }
+}
+
+/*
+ * Color by hierarchy_level (depth in the Reports-To chain, capped at 4),
+ * same 5-band palette already used for this module's PDF report and HTML
+ * tree page (job_level_0..4 there, o_org_job_level_0..4 here).
+ */
+
+/* Level 0: a root position (no parent) */
+.o_org_job_card.o_org_job_level_0 {
+    background-color: #0D3B23 !important;
+    border: 2px solid #0A2E21 !important;
+    border-top: 6px solid #072319 !important;
+    color: #ffffff !important;
+}
+.o_org_job_card.o_org_job_level_0 .o_org_job_department { color: #D4AF37 !important; }
+
+/* Level 1: direct reports of a root */
+.o_org_job_card.o_org_job_level_1 {
+    background-color: #1B5E3F !important;
+    border: 2px solid #14472F !important;
+    border-top: 6px solid #0D3B23 !important;
+    color: #ffffff !important;
+}
+
+/* Level 2 */
+.o_org_job_card.o_org_job_level_2 {
+    background-color: #E3EEE7 !important;
+    border: 2px solid #6FA98A !important;
+    border-top: 6px solid #1B5E3F !important;
+    color: #0D3B23 !important;
+}
+
+/* Level 3 */
+.o_org_job_card.o_org_job_level_3 {
+    background-color: #F3F8F5 !important;
+    border: 2px solid #C9D6CF !important;
+    border-top: 6px solid #6FA98A !important;
+    color: #0D3B23 !important;
+}
+
+/* Level 4 and deeper */
+.o_org_job_card.o_org_job_level_4 {
+    background-color: #ffffff !important;
+    border: 2px solid #E4EAE7 !important;
+    border-top: 6px solid #C9D6CF !important;
+    color: #444444 !important;
 }
