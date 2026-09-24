@@ -9,6 +9,7 @@
             <xpath expr="//field[@name='department_id']" position="after">
                 <field name="parent_id"/>
                 <field name="chart_layout"/>
+                <field name="is_available"/>
             </xpath>
         </field>
     </record>

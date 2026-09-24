@@ -13,6 +13,10 @@ class HrJob(models.Model):
     )
     child_ids = fields.One2many('hr.job', 'parent_id', string='Direct Reports')
     color = fields.Integer(string='Color Index', default=0)
+    is_available = fields.Boolean(
+        string='Available',
+        help='Marked positions are highlighted light yellow on the Positional Structure org chart.',
+    )
     chart_layout = fields.Selection(
         selection=[
             ('normal', 'Horizontal'),
