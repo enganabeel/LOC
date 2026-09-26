@@ -42,6 +42,7 @@ class HrDepartment(models.Model):
             level = min(department.hierarchy_level or 0, 4)
             department.chart_color_class = f'o_org_dept_level_{level}'
 
+    @api.depends()
     def _compute_job_count(self):
         job_data = self.env['hr.job']._read_group(
             [('department_id', 'in', self.ids), ('active', '=', True)],
@@ -51,6 +52,7 @@ class HrDepartment(models.Model):
         for department in self:
             department.job_count = counts.get(department.id, 0)
 
+    @api.depends()
     def _compute_job_list_text(self):
         title_data = self.env['hr.job']._read_group(
             [('department_id', 'in', self.ids), ('active', '=', True)],

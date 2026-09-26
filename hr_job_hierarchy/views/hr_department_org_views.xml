@@ -99,8 +99,8 @@
             <org title_field="name"
                  parent_field="parent_id"
                  icon="fa-briefcase"
-                 node_width="220"
-                 node_height="220"
+                 node_width="200"
+                 node_height="140"
                  padding="14"
                  inverted="1"
                  layout_field="chart_layout"
@@ -133,9 +133,10 @@
                                 </t>
                             </div>
                             <t t-if="record.data.job_list_text">
-                                <div class="o_org_dept_job_list">
-                                    <field name="job_list_text"/>
-                                </div>
+                                <!-- t-esc rather than <field>, to stay on a plain-text render
+                                     path instead of whatever the Kanban field compiler does
+                                     for a Text-type field in this specialized renderer. -->
+                                <div class="o_org_dept_job_list" t-esc="record.data.job_list_text"/>
                             </t>
                         </div>
                     </t>
