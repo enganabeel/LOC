@@ -177,6 +177,21 @@
     color: #4A3F0A !important;
 }
 
+/* Department Structure: dept_type overrides for Committee and CEO */
+.o_org_dept_level_card.o_org_dept_type_committee {
+    background-color: #D6D6D6 !important;
+    border: 2px solid #B8B8B8 !important;
+    border-top: 6px solid #9A9A9A !important;
+    color: #1A1A1A !important;
+}
+
+.o_org_dept_level_card.o_org_dept_type_ceo {
+    background-color: #666666 !important;
+    border: 2px solid #4D4D4D !important;
+    border-top: 6px solid #333333 !important;
+    color: #FFFFFF !important;
+}
+
 /*
  * "Jobs by Department" card variant: taller box (see node_height in the
  * view) with a scrollable list of job titles below the header, instead of
