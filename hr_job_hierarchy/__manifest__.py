@@ -26,8 +26,15 @@ with an Available (light yellow) override: Positional Structure for Job
 Positions, and Department Structure for Departments -- both under
 Employees > Reporting, separate from department_chart_types' own
 dept_type-colored Departments Org Chart.
+
+And a plain HTML/CSS "Department Structure Report" (no chart widget
+involved), built to match the LOC Positional Structure PDF layout:
+Committee-typed departments render beside their parent in a sideways
+chain instead of below it, everything else is a normal top-down tree
+colored by dept_type, using the same "PDF-matched" colors
+department_chart_types already defines.
 """,
-    'version': '18.0.1.0.13',
+    'version': '18.0.1.0.14',
     'category': 'Human Resources',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
@@ -39,6 +46,7 @@ dept_type-colored Departments Org Chart.
         'views/hr_job_native_hierarchy_views.xml',
         'views/hr_job_org_views.xml',
         'views/hr_department_org_views.xml',
+        'views/hr_department_structure_report_templates.xml',
         'reports/hr_job_hierarchy_report.xml',
         'reports/hr_job_by_department_report.xml',
         'views/hr_job_hierarchy_menus.xml',

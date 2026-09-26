@@ -68,4 +68,17 @@ action = env.ref('hr_job_hierarchy.action_report_hr_job_by_department').report_a
               groups="hr.group_hr_user"
               sequence="58"/>
 
+    <record id="action_url_department_structure_report" model="ir.actions.act_url">
+        <field name="name">Department Structure Report</field>
+        <field name="url">/department_structure_report</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_department_structure_report"
+              name="Department Structure Report"
+              parent="hr.hr_menu_hr_reports"
+              action="action_url_department_structure_report"
+              groups="hr.group_hr_user"
+              sequence="64"/>
+
 </odoo>
