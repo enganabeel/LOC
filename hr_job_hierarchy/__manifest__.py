@@ -27,7 +27,7 @@ Positions, and Department Structure for Departments -- both under
 Employees > Reporting, separate from department_chart_types' own
 dept_type-colored Departments Org Chart.
 """,
-    'version': '18.0.1.0.7',
+    'version': '18.0.1.0.10',
     'category': 'Human Resources',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',
