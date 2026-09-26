@@ -293,10 +293,21 @@
                         gap: 6px;
                         justify-content: center;
                     }
+                    /* Same fix as .dsr_node_row above, applied recursively:
+                       a committee's OWN sub-chain must not stay in normal
+                       flow either, or a deeply-nested branch balloons that
+                       item's height and drags unrelated siblings (e.g. a
+                       plain "Secretary" item next to a "Board of Directors"
+                       item that has its own sub-committees) far out of
+                       position in the shared vertical stack. */
                     .dsr_committee_item {
                         position: relative;
-                        display: flex;
-                        align-items: center;
+                    }
+                    .dsr_committee_item > .dsr_committee_chain {
+                        position: absolute;
+                        left: 100%;
+                        top: 50%;
+                        transform: translateY(-50%);
                     }
                     .dsr_committee_item::before {
                         content: '';

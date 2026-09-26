@@ -12,7 +12,10 @@
         categorization to color by. chart_layout (Horizontal/Vertical) is
         its own field here, same as department's, so the per-node hanging
         layout still works. A position marked Available (is_available)
-        overrides its level color with light yellow.
+        overrides its level color with light yellow; a position marked
+        CEO Office (is_ceo_office) overrides it with the same grey used
+        for a Committee department, unless it's also Available, which
+        wins first.
     -->
     <record id="hr_job_view_org" model="ir.ui.view">
         <field name="name">hr.job.view.org</field>
@@ -37,6 +40,7 @@
                 <field name="chart_layout"/>
                 <field name="chart_color_class"/>
                 <field name="is_available"/>
+                <field name="is_ceo_office"/>
 
                 <templates>
                     <t t-name="org-box">
@@ -48,7 +52,7 @@
                             level color with light yellow.
                         -->
                         <div t-att-data-select-node="record.data.id"
-                             t-attf-class="o_org_job_card {{ record.data.is_available and 'o_org_job_available' or (record.data.chart_color_class or 'o_org_job_level_0') }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
+                             t-attf-class="o_org_job_card {{ record.data.is_available and 'o_org_job_available' or (record.data.is_ceo_office and 'o_org_job_ceo_office' or (record.data.chart_color_class or 'o_org_job_level_0')) }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
                             <div class="o_org_job_head">
                                 <div class="o_org_job_title fw-bold">
                                     <field name="name"/>

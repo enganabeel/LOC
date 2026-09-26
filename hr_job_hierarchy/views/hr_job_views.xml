@@ -10,6 +10,7 @@
                 <field name="parent_id"/>
                 <field name="chart_layout"/>
                 <field name="is_available"/>
+                <field name="is_ceo_office"/>
             </xpath>
         </field>
     </record>
