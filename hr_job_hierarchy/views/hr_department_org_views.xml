@@ -9,11 +9,9 @@
         department_chart_types' own "Departments Org Chart", which colors by
         dept_type instead.
 
-        Reuses hr.department's existing chart_layout/chart_column fields
-        (from department_chart_types) as layout_field/column_field, rather
-        than adding new ones, so a department pinned to a specific row
-        there (e.g. a committee pinned beside the CEO) renders pinned here
-        too.
+        Reuses hr.department's existing chart_layout field (from
+        department_chart_types, if installed) as layout_field, rather than
+        adding a second one.
     -->
     <record id="hr_department_view_org_level" model="ir.ui.view">
         <field name="name">hr.department.view.org.level</field>
@@ -27,7 +25,6 @@
                  padding="12"
                  inverted="1"
                  layout_field="chart_layout"
-                 column_field="chart_column"
                  link_type="default"
                  link_radius="0"
                  link_line_width="1">
@@ -36,7 +33,6 @@
                 <field name="parent_id"/>
                 <field name="total_employee"/>
                 <field name="chart_layout"/>
-                <field name="chart_column"/>
                 <field name="chart_color_class"/>
                 <field name="is_available"/>
 
@@ -87,11 +83,10 @@
         must be self-referential on the bound model, so a single tree
         cannot mix hr.department and hr.job nodes: this is bound to
         hr.department (same tree as Department Structure above), with the
-        card showing the department's job_count instead of employee
-        headcount. Rolled back to this simple form (badge only, no job
-        title list, no column_field) after that version got stuck on a
-        permanent loading spinner and a first attempted fix didn't
-        resolve it.
+        card body listing the department's distinct job titles
+        (job_list_text, computed) instead of an employee count. Card is
+        taller/wider than the other org views to fit that list, which
+        scrolls internally past a handful of lines.
     -->
     <record id="hr_department_view_org_jobs" model="ir.ui.view">
         <field name="name">hr.department.view.org.jobs</field>
@@ -100,9 +95,9 @@
             <org title_field="name"
                  parent_field="parent_id"
                  icon="fa-briefcase"
-                 node_width="180"
-                 node_height="65"
-                 padding="12"
+                 node_width="220"
+                 node_height="220"
+                 padding="14"
                  inverted="1"
                  layout_field="chart_layout"
                  link_type="default"
@@ -112,6 +107,7 @@
                 <field name="name"/>
                 <field name="parent_id"/>
                 <field name="job_count"/>
+                <field name="job_list_text"/>
                 <field name="chart_layout"/>
                 <field name="chart_color_class"/>
                 <field name="is_available"/>
@@ -119,16 +115,21 @@
                 <templates>
                     <t t-name="org-box">
                         <div t-att-data-select-node="record.data.id"
-                             t-attf-class="o_org_dept_level_card {{ record.data.is_available and 'o_org_dept_level_available' or (record.data.chart_color_class or 'o_org_dept_level_0') }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
-                            <div class="o_org_dept_level_head">
+                             t-attf-class="o_org_dept_level_card o_org_dept_jobs_card {{ record.data.is_available and 'o_org_dept_level_available' or (record.data.chart_color_class or 'o_org_dept_level_0') }} p-2 border rounded shadow-sm h-100 d-flex flex-column">
+                            <div class="o_org_dept_level_head text-center">
                                 <div class="o_org_dept_level_title fw-bold">
                                     <field name="name"/>
                                 </div>
+                                <t t-if="record.data.job_count">
+                                    <span class="badge o_org_dept_level_badge" title="Job positions in this department">
+                                        <i class="fa fa-briefcase me-1"/> <field name="job_count"/>
+                                    </span>
+                                </t>
                             </div>
-                            <t t-if="record.data.job_count">
-                                <span class="badge o_org_dept_level_badge align-self-center" title="Job positions in this department">
-                                    <i class="fa fa-briefcase me-1"/> <field name="job_count"/>
-                                </span>
+                            <t t-if="record.data.job_list_text">
+                                <div class="o_org_dept_job_list">
+                                    <field name="job_list_text"/>
+                                </div>
                             </t>
                         </div>
                     </t>
