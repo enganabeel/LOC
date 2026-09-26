@@ -1,30 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-In the department tree built from the WFP Org Design import, Audit,
-Board & Committees Secretary, Cybersecurity and Deputy CEO all came in
-as top-level Sectors (no parent) -- siblings of CEO Office, not linked
-to it. The reference org chart (LOC Positional Structure PDF) shows
-them as a committee/leadership block attached to the CEO.
+One-time catch-up for departments that already have Department Type
+set to Committee (or CEO) by the time this module is upgraded: links
+every committee-typed department to whichever department is typed
+CEO, and lays that CEO department's children out horizontally.
 
-This migration re-parents those four under CEO Office and lays CEO
-Office's children out horizontally (chart_layout = 'normal'), so they
-render as a row of siblings directly under/beside the CEO instead of
-being disconnected roots.
-
-It deliberately does NOT try to pin them onto the exact same chart row
-CEO Office itself occupies (chart_column) -- that needs the row CEO
-Office's own box ends up on, which depends on the whole chart's layout
-and is easy to get wrong sight unseen. chart_column is now exposed on
-the Department Structure / Jobs by Department views (same field
-department_chart_types already shows on the Department form) for
-manual fine-tuning once the result is visible.
+Driven entirely by dept_type (from department_chart_types) -- no
+hardcoded department IDs or names. Going forward, hr_department.py's
+create()/write() override applies the same rule live whenever a
+department's Department Type is set to Committee, so this migration
+only matters for departments tagged before this version was installed.
 """
-
-TARGET_NAMES = ['Deputy CEO', 'Audit', 'Board & Committees Secretary', 'Cybersecurity']
 
 
 def migrate(cr, version):
-    cr.execute("SELECT id FROM hr_department WHERE name = 'CEO Office' AND parent_id IS NULL LIMIT 1")
+    cr.execute("SELECT id FROM hr_department WHERE dept_type = 'ceo' LIMIT 1")
     row = cr.fetchone()
     if not row:
         return
@@ -34,8 +24,8 @@ def migrate(cr, version):
         """
         UPDATE hr_department
         SET parent_id = %s, chart_layout = 'normal'
-        WHERE name = ANY(%s) AND parent_id IS NULL
+        WHERE dept_type = 'committee' AND id != %s
         """,
-        (ceo_id, TARGET_NAMES),
+        (ceo_id, ceo_id),
     )
     cr.execute("UPDATE hr_department SET chart_layout = 'normal' WHERE id = %s", (ceo_id,))
