@@ -1,53 +1,31 @@
 # -*- coding: utf-8 -*-
 """
-In the department tree built from the WFP Org Design import, Audit,
-Board & Committees Secretary, Cybersecurity and Deputy CEO all came in
-as top-level Sectors (no parent) -- siblings of CEO Office, not linked
-to it. The reference org chart (LOC Positional Structure PDF) shows
-them as a committee/leadership block attached to the CEO.
+One-time catch-up for departments that already have Department Type
+set to Committee (or CEO) by the time this module is upgraded: links
+every committee-typed department to whichever department is typed
+CEO, and lays that CEO department's children out horizontally.
 
-This migration re-parents those four under CEO Office and lays CEO
-Office's children out horizontally (chart_layout = 'normal'), so they
-render as a row of siblings directly under/beside the CEO instead of
-being disconnected roots.
-
-Matched by External ID (from the wfp2_import.* namespace that import
-created), not by name: hr.department.name is a translatable field,
-stored as jsonb, so a plain `name = 'CEO Office'` comparison fails
-against it at the SQL level.
-
-It deliberately does NOT try to pin them onto the exact same chart row
-CEO Office itself occupies (chart_column) -- that needs the row CEO
-Office's own box ends up on, which depends on the whole chart's layout
-and is easy to get wrong sight unseen. chart_column is now exposed on
-the Department Structure / Jobs by Department views (same field
-department_chart_types already shows on the Department form) for
-manual fine-tuning once the result is visible.
+Driven entirely by dept_type (from department_chart_types) -- no
+hardcoded department IDs or names. Going forward, hr_department.py's
+create()/write() override applies the same rule live whenever a
+department's Department Type is set to Committee, so this migration
+only matters for departments tagged before this version was installed.
 """
-
-# CEO Office, Deputy CEO, Audit, Board & Committees Secretary, Cybersecurity
-CEO_XMLID = 'd003'
-TARGET_XMLIDS = ['d004', 'd001', 'd002', 'd006']
-
-
-def _res_id(cr, module, name):
-    cr.execute(
-        "SELECT res_id FROM ir_model_data WHERE module = %s AND name = %s AND model = 'hr.department'",
-        (module, name),
-    )
-    row = cr.fetchone()
-    return row[0] if row else None
 
 
 def migrate(cr, version):
-    ceo_id = _res_id(cr, 'wfp2_import', CEO_XMLID)
-    if not ceo_id:
+    cr.execute("SELECT id FROM hr_department WHERE dept_type = 'ceo' LIMIT 1")
+    row = cr.fetchone()
+    if not row:
         return
+    ceo_id = row[0]
 
-    target_ids = [rid for rid in (_res_id(cr, 'wfp2_import', xid) for xid in TARGET_XMLIDS) if rid]
-    if target_ids:
-        cr.execute(
-            "UPDATE hr_department SET parent_id = %s, chart_layout = 'normal' WHERE id = ANY(%s)",
-            (ceo_id, target_ids),
-        )
+    cr.execute(
+        """
+        UPDATE hr_department
+        SET parent_id = %s, chart_layout = 'normal'
+        WHERE dept_type = 'committee' AND id != %s
+        """,
+        (ceo_id, ceo_id),
+    )
     cr.execute("UPDATE hr_department SET chart_layout = 'normal' WHERE id = %s", (ceo_id,))

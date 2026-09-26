@@ -74,3 +74,32 @@ class HrDepartment(models.Model):
             'domain': [('department_id', '=', self.id)],
             'context': {'default_department_id': self.id},
         }
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        departments = super().create(vals_list)
+        departments.filtered(lambda d: d.dept_type == 'committee')._link_committee_to_ceo()
+        return departments
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get('dept_type') == 'committee':
+            self.filtered(lambda d: d.dept_type == 'committee')._link_committee_to_ceo()
+        return res
+
+    def _link_committee_to_ceo(self):
+        """Keep committee-typed departments attached to the CEO, purely by
+        Department Type -- no hardcoded department IDs or names. Whenever a
+        department is set (or created) with dept_type='committee', it is
+        re-parented under whichever department currently has
+        dept_type='ceo' (if any) and laid out horizontally alongside it.
+        """
+        ceo = self.search([('dept_type', '=', 'ceo')], limit=1)
+        if not ceo:
+            return
+        for department in self:
+            if department.id == ceo.id:
+                continue
+            department.write({'parent_id': ceo.id, 'chart_layout': 'normal'})
+        if ceo.chart_layout != 'normal':
+            ceo.chart_layout = 'normal'
