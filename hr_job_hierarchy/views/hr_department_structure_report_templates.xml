@@ -208,7 +208,7 @@
                     /* Root row: gap between separate root trees, since this
                        is plain flexbox now, not a shared-canvas chart widget. */
                     ul.dsr_tree {
-                        gap: 32px;
+                        gap: 0px;
                         align-items: flex-start;
                     }
 
