@@ -212,10 +212,22 @@
                         align-items: flex-start;
                     }
 
-                    /* Node box */
+                    /* Node box. Relative positioning is the anchor for the
+                       top-level committee chain below: pulling that chain out
+                       of the flex flow keeps this row's effective width equal
+                       to the box alone, so the li's own centering (and the
+                       connector lines to ITS children) lines up with the box,
+                       not with box+chain combined. */
                     .dsr_node_row {
                         display: flex;
                         align-items: center;
+                        position: relative;
+                    }
+                    .dsr_node_row > .dsr_committee_chain {
+                        position: absolute;
+                        left: 100%;
+                        top: 50%;
+                        transform: translateY(-50%);
                     }
                     .dsr_box {
                         width: 170px;
