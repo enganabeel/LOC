@@ -176,6 +176,21 @@
                     <field string="Job Positions" name="job_count" widget="statinfo"/>
                 </button>
             </xpath>
+            <!--
+                Manually triggered, not automatic: parents every
+                dept_type='committee' department under this one and pins
+                each onto its own chart row, so they hang in a column
+                beside the CEO instead of dropping into its normal
+                (horizontal) children row, see
+                action_apply_committee_layout. Only shown on the
+                department typed CEO.
+            -->
+            <xpath expr="//field[@name='chart_column']" position="after">
+                <button name="action_apply_committee_layout" type="object"
+                        string="Apply Committee Layout" class="btn-secondary"
+                        invisible="dept_type != 'ceo'"
+                        confirm="Re-parent every department typed Committee under this one, and pin them onto rows beside it?"/>
+            </xpath>
         </field>
     </record>
 

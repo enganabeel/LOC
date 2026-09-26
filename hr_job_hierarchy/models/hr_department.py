@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class HrDepartment(models.Model):
@@ -73,4 +74,46 @@ class HrDepartment(models.Model):
             'view_mode': 'list,form',
             'domain': [('department_id', '=', self.id)],
             'context': {'default_department_id': self.id},
+        }
+
+    def action_apply_committee_layout(self):
+        """Manually-triggered (button on the CEO department's form): parents
+        every dept_type='committee' department under whichever department is
+        dept_type='ceo', and pins each one to its own chart_column row right
+        after the CEO's, so they hang in a column beside the CEO instead of
+        dropping into its normal (horizontal) children row -- matching the
+        LOC Positional Structure PDF layout, purely by Department Type, no
+        hardcoded department IDs or names.
+
+        Deliberately a button you click, not something that fires silently
+        on every save: re-run it after adding/removing a committee-typed
+        department and it recomputes the pins from scratch.
+        """
+        ceo = self.env['hr.department'].search([('dept_type', '=', 'ceo')], limit=1)
+        if not ceo:
+            raise UserError(_('No department is set to Department Type "CEO". Set one first.'))
+
+        committees = self.env['hr.department'].search([
+            ('dept_type', '=', 'committee'), ('id', '!=', ceo.id),
+        ], order='sequence, name')
+        if not committees:
+            raise UserError(_('No department is set to Department Type "Committee".'))
+
+        committees.write({'parent_id': ceo.id, 'chart_layout': 'normal'})
+        if ceo.chart_layout != 'normal':
+            ceo.chart_layout = 'normal'
+
+        row = ceo.chart_column or 0
+        for committee in committees:
+            row += 1
+            committee.chart_column = row
+
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Committee layout applied'),
+                'message': _('%(count)s committee department(s) linked to %(ceo)s.', count=len(committees), ceo=ceo.name),
+                'type': 'success',
+            },
         }
