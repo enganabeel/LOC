@@ -74,6 +74,11 @@
         <field name="res_model">hr.department</field>
         <field name="view_mode">org,kanban,list,form</field>
         <field name="view_id" ref="hr_department_view_org_level"/>
+        <!-- Reuses department_chart_types' own branch-aware search (name_branch:
+             typing a department shows it plus everything under it, not just
+             that one box), lets a name search isolate one root's subtree,
+             same as the Filters dropdown's "X & below" options already do. -->
+        <field name="search_view_id" ref="department_chart_types.view_department_filter_org"/>
     </record>
 
     <menuitem id="menu_hr_department_org_level"
@@ -170,6 +175,21 @@
                 <button class="oe_stat_button" name="action_view_department_jobs" type="object" icon="fa-briefcase">
                     <field string="Job Positions" name="job_count" widget="statinfo"/>
                 </button>
+            </xpath>
+            <!--
+                Manually triggered, not automatic: parents every
+                dept_type='committee' department under this one and pins
+                each onto its own chart row, so they hang in a column
+                beside the CEO instead of dropping into its normal
+                (horizontal) children row, see
+                action_apply_committee_layout. Only shown on the
+                department typed CEO.
+            -->
+            <xpath expr="//field[@name='chart_column']" position="after">
+                <button name="action_apply_committee_layout" type="object"
+                        string="Apply Committee Layout" class="btn-secondary"
+                        invisible="dept_type != 'ceo'"
+                        confirm="Re-parent every department typed Committee under this one, and pin them onto rows beside it?"/>
             </xpath>
         </field>
     </record>
