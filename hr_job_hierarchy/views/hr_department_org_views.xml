@@ -9,11 +9,9 @@
         department_chart_types' own "Departments Org Chart", which colors by
         dept_type instead.
 
-        Reuses hr.department's existing chart_layout/chart_column fields
-        (from department_chart_types) as layout_field/column_field, rather
-        than adding new ones, so a department pinned to a specific row
-        there (e.g. a committee pinned beside the CEO) renders pinned here
-        too.
+        Reuses hr.department's existing chart_layout field (from
+        department_chart_types) as layout_field, rather than adding a
+        second one.
     -->
     <record id="hr_department_view_org_level" model="ir.ui.view">
         <field name="name">hr.department.view.org.level</field>
@@ -27,7 +25,6 @@
                  padding="12"
                  inverted="1"
                  layout_field="chart_layout"
-                 column_field="chart_column"
                  link_type="default"
                  link_radius="0"
                  link_line_width="1">
@@ -36,7 +33,6 @@
                 <field name="parent_id"/>
                 <field name="total_employee"/>
                 <field name="chart_layout"/>
-                <field name="chart_column"/>
                 <field name="chart_color_class"/>
                 <field name="is_available"/>
 
