@@ -39,11 +39,14 @@
         Shared node content (box + committee chain + own children), called
         from both wrapper templates below. "vertical" means "my own
         children render as an indented vertical stack, not a horizontal
-        row". It becomes true once a node's own dept_type is
-        'executive' (N-2), i.e. everything from Department (N-3) down,
-        and then cascades: once true, it stays true for every descendant,
-        the same "sticky" rule the other charts in this module use for
-        hanging layout.
+        row". Driven by "depth" (0 for a root, +1 per normal-child step),
+        NOT by dept_type: some branches in the real data go straight from
+        Sector to Department with no Executive Department node in
+        between, so a dept_type=='executive' trigger missed those
+        entirely. depth >= 2 means "my children are the 3rd row", which
+        is what starts the vertical stack, and it stays on for every
+        descendant once set, the same "sticky" rule the other charts in
+        this module use for hanging layout.
     -->
     <template id="department_structure_node_content">
         <div class="dsr_node_row">
@@ -63,13 +66,14 @@
             </div>
         </div>
         <t t-set="normal_children" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type != 'committee').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
-        <t t-set="children_vertical" t-value="1 if (vertical or node.dept_type == 'executive') else 0"/>
+        <t t-set="children_vertical" t-value="1 if (vertical or depth &gt;= 2) else 0"/>
         <t t-if="normal_children">
             <ul t-if="not children_vertical" class="dsr_tree">
                 <t t-foreach="normal_children" t-as="child_node">
                     <t t-call="hr_job_hierarchy.department_structure_node_horizontal">
                         <t t-set="node" t-value="child_node"/>
                         <t t-set="vertical" t-value="children_vertical"/>
+                        <t t-set="depth" t-value="depth + 1"/>
                     </t>
                 </t>
             </ul>
@@ -78,6 +82,7 @@
                     <t t-call="hr_job_hierarchy.department_structure_node_vertical">
                         <t t-set="node" t-value="child_node"/>
                         <t t-set="vertical" t-value="children_vertical"/>
+                        <t t-set="depth" t-value="depth + 1"/>
                     </t>
                 </t>
             </div>
@@ -89,6 +94,7 @@
             <t t-call="hr_job_hierarchy.department_structure_node_content">
                 <t t-set="node" t-value="node"/>
                 <t t-set="vertical" t-value="vertical"/>
+                <t t-set="depth" t-value="depth"/>
             </t>
         </li>
     </template>
@@ -98,6 +104,7 @@
             <t t-call="hr_job_hierarchy.department_structure_node_content">
                 <t t-set="node" t-value="node"/>
                 <t t-set="vertical" t-value="vertical"/>
+                <t t-set="depth" t-value="depth"/>
             </t>
         </div>
     </template>
@@ -152,7 +159,7 @@
                         flex-direction: column;
                         align-items: center;
                     }
-                    .dsr_tree > li {
+                    .dsr_tree_root > li {
                         padding-top: 0;
                     }
                     .dsr_tree li::before, .dsr_tree li::after {
@@ -169,7 +176,7 @@
                         left: 50%;
                         border-left: 2px solid #9AA6A0;
                     }
-                    .dsr_tree > li::before, .dsr_tree > li::after {
+                    .dsr_tree_root > li::before, .dsr_tree_root > li::after {
                         display: none;
                     }
                     .dsr_tree li:only-child::before, .dsr_tree li:only-child::after {
@@ -363,11 +370,12 @@
                     <h1>Department Structure</h1>
                 </div>
                 <div class="dsr_tree_scroll">
-                    <ul class="dsr_tree">
+                    <ul class="dsr_tree dsr_tree_root">
                         <t t-foreach="roots" t-as="root_node">
                             <t t-call="hr_job_hierarchy.department_structure_node_horizontal">
                                 <t t-set="node" t-value="root_node"/>
                                 <t t-set="vertical" t-value="0"/>
+                                <t t-set="depth" t-value="0"/>
                             </t>
                         </t>
                     </ul>
