@@ -12,6 +12,11 @@
         Reuses hr.department's existing chart_layout field (from
         department_chart_types, if installed) as layout_field, rather than
         adding a second one.
+
+        dept_type (also from department_chart_types) overrides the level
+        color for two specific types: Committee (#D6D6D6) and CEO
+        (#666666), same priority as the Available override (Available
+        wins over both).
     -->
     <record id="hr_department_view_org_level" model="ir.ui.view">
         <field name="name">hr.department.view.org.level</field>
@@ -35,17 +40,18 @@
                 <field name="chart_layout"/>
                 <field name="chart_color_class"/>
                 <field name="is_available"/>
+                <field name="dept_type"/>
 
                 <templates>
                     <t t-name="org-box">
                         <!--
                             Same record shape as the Positional Structure card:
                             field values are read as record.data.<field>.
-                            Available overrides the level color with light
-                            yellow, same as on Job Positions.
+                            Priority: Available (yellow) overrides everything,
+                            then dept_type Committee/CEO, then the level color.
                         -->
                         <div t-att-data-select-node="record.data.id"
-                             t-attf-class="o_org_dept_level_card {{ record.data.is_available and 'o_org_dept_level_available' or (record.data.chart_color_class or 'o_org_dept_level_0') }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
+                             t-attf-class="o_org_dept_level_card {{ record.data.is_available and 'o_org_dept_level_available' or (record.data.dept_type == 'committee' and 'o_org_dept_type_committee' or record.data.dept_type == 'ceo' and 'o_org_dept_type_ceo' or (record.data.chart_color_class or 'o_org_dept_level_0')) }} p-2 border rounded text-center shadow-sm h-100 d-flex flex-column justify-content-between">
                             <div class="o_org_dept_level_head">
                                 <div class="o_org_dept_level_title fw-bold">
                                     <field name="name"/>
