@@ -17,6 +17,12 @@ class HrJob(models.Model):
         string='Available',
         help='Marked positions are highlighted light yellow on the Positional Structure org chart.',
     )
+    is_ceo_office = fields.Boolean(
+        string='CEO Office',
+        help='Marked positions are colored grey on the Positional Structure org chart, '
+             'same grey as a Committee department, regardless of their level in the '
+             'Reports-To chain. Available still takes priority over this if both are checked.',
+    )
     chart_layout = fields.Selection(
         selection=[
             ('normal', 'Horizontal'),

@@ -102,6 +102,15 @@
 }
 .o_org_job_card.o_org_job_available .o_org_job_department { color: #6B5B0F !important; }
 
+/* CEO Office position: overrides the level color with the same grey used
+   for a Committee department (o_org_dept_type_committee below), at any depth */
+.o_org_job_card.o_org_job_ceo_office {
+    background-color: #D6D6D6 !important;
+    border: 2px solid #B8B8B8 !important;
+    border-top: 6px solid #9A9A9A !important;
+    color: #1A1A1A !important;
+}
+
 /*
  * Card styling for the "Department Structure" org chart (hr.department),
  * the department-side equivalent of the job card above -- same structural
