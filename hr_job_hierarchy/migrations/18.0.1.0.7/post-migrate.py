@@ -11,6 +11,11 @@ Office's children out horizontally (chart_layout = 'normal'), so they
 render as a row of siblings directly under/beside the CEO instead of
 being disconnected roots.
 
+Matched by External ID (from the wfp2_import.* namespace that import
+created), not by name: hr.department.name is a translatable field,
+stored as jsonb, so a plain `name = 'CEO Office'` comparison fails
+against it at the SQL level.
+
 It deliberately does NOT try to pin them onto the exact same chart row
 CEO Office itself occupies (chart_column) -- that needs the row CEO
 Office's own box ends up on, which depends on the whole chart's layout
@@ -20,22 +25,29 @@ department_chart_types already shows on the Department form) for
 manual fine-tuning once the result is visible.
 """
 
-TARGET_NAMES = ['Deputy CEO', 'Audit', 'Board & Committees Secretary', 'Cybersecurity']
+# CEO Office, Deputy CEO, Audit, Board & Committees Secretary, Cybersecurity
+CEO_XMLID = 'd003'
+TARGET_XMLIDS = ['d004', 'd001', 'd002', 'd006']
+
+
+def _res_id(cr, module, name):
+    cr.execute(
+        "SELECT res_id FROM ir_model_data WHERE module = %s AND name = %s AND model = 'hr.department'",
+        (module, name),
+    )
+    row = cr.fetchone()
+    return row[0] if row else None
 
 
 def migrate(cr, version):
-    cr.execute("SELECT id FROM hr_department WHERE name = 'CEO Office' AND parent_id IS NULL LIMIT 1")
-    row = cr.fetchone()
-    if not row:
+    ceo_id = _res_id(cr, 'wfp2_import', CEO_XMLID)
+    if not ceo_id:
         return
-    ceo_id = row[0]
 
-    cr.execute(
-        """
-        UPDATE hr_department
-        SET parent_id = %s, chart_layout = 'normal'
-        WHERE name = ANY(%s) AND parent_id IS NULL
-        """,
-        (ceo_id, TARGET_NAMES),
-    )
+    target_ids = [rid for rid in (_res_id(cr, 'wfp2_import', xid) for xid in TARGET_XMLIDS) if rid]
+    if target_ids:
+        cr.execute(
+            "UPDATE hr_department SET parent_id = %s, chart_layout = 'normal' WHERE id = ANY(%s)",
+            (ceo_id, target_ids),
+        )
     cr.execute("UPDATE hr_department SET chart_layout = 'normal' WHERE id = %s", (ceo_id,))
