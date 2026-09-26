@@ -176,31 +176,3 @@
     border-top: 6px solid #D4AF37 !important;
     color: #4A3F0A !important;
 }
-
-/*
- * "Jobs by Department" card variant: taller box (see node_height in the
- * view) with a scrollable list of job titles below the header, instead of
- * the compact single-badge layout the other org cards use.
- */
-.o_org_dept_jobs_card {
-    padding: 6px 8px !important;
-    gap: 4px;
-
-    .o_org_dept_level_title {
-        -webkit-line-clamp: 2;
-        font-size: 12px;
-    }
-
-    .o_org_dept_job_list {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        text-align: left;
-        white-space: pre-line;
-        font-size: 9px;
-        line-height: 1.5;
-        background: rgba(255, 255, 255, 0.35);
-        border-radius: 4px;
-        padding: 4px 6px;
-    }
-}
