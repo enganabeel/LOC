@@ -287,7 +287,6 @@
                         position: relative;
                         margin-left: 16px;
                         padding-left: 16px;
-                        border-left: 2px solid #9AA6A0;
                         display: flex;
                         flex-direction: column;
                         gap: 5px;
@@ -334,6 +333,38 @@
                         width: 16px;
                         height: 0;
                         border-top: 2px solid #9AA6A0;
+                    }
+                    /* Same per-item spine idea as .dsr_vitem below, in place
+                       of one border-left on .dsr_committee_chain itself: a
+                       container-level border always spans the container's
+                       full height, i.e. from the first item's own TOP to the
+                       last item's own BOTTOM, which overshoots past both
+                       ends' true tie points (each item's own 50%, not its
+                       edges) -- small when siblings are plain boxes, but the
+                       same overshoot idea as the .dsr_vlist bug. Height:50%
+                       (not a fixed pixel value) because a committee item's
+                       own height IS just its box (see the position:absolute
+                       fix above), so 50% always lands exactly on its tie
+                       point regardless of exact box height/text wrap. */
+                    .dsr_committee_item::after {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 0;
+                        width: 0;
+                        height: 50%;
+                        border-left: 2px solid #9AA6A0;
+                    }
+                    .dsr_committee_item:not(:last-child)::after {
+                        height: auto;
+                        bottom: -5px;
+                    }
+                    /* A lone child has nothing to connect vertically to --
+                       without this it still draws a pointless stub half the
+                       height of its own box, crossing its own horizontal tie
+                       for no reason (same idea as .dsr_tree li:only-child). */
+                    .dsr_committee_item:only-child::after {
+                        display: none;
                     }
                     .dsr_committee_item .dsr_box {
                         width: 122px;
@@ -403,6 +434,11 @@
                     .dsr_vitem:not(:last-child)::after {
                         height: auto;
                         bottom: -7px;
+                    }
+                    /* Same reasoning as .dsr_committee_item:only-child below:
+                       a lone child has nothing to connect vertically to. */
+                    .dsr_vitem:only-child::after {
+                        display: none;
                     }
                     .dsr_vitem > .dsr_node_row {
                         justify-content: flex-start;
