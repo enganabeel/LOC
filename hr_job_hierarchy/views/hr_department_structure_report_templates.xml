@@ -121,21 +121,21 @@
                         color: #1A1A1A;
                         background: #F8F9F7;
                         margin: 0;
-                        padding: 24px;
+                        padding: 14px;
                     }
                     .dsr_header {
-                        margin-bottom: 20px;
-                        padding-bottom: 10px;
+                        margin-bottom: 10px;
+                        padding-bottom: 6px;
                         border-bottom: 2px solid #0D3B23;
                     }
                     .dsr_header h1 {
                         color: #0D3B23;
                         margin: 0;
-                        font-size: 20px;
+                        font-size: 17px;
                     }
                     .dsr_tree_scroll {
                         overflow-x: auto;
-                        padding: 20px 0 40px 0;
+                        padding: 10px 0 18px 0;
                     }
 
                     /* Classic CSS org-chart connectors: each li carries a
@@ -149,12 +149,12 @@
                         justify-content: center;
                     }
                     .dsr_tree ul {
-                        padding-top: 26px;
+                        padding-top: 18px;
                         position: relative;
                     }
                     .dsr_tree li {
                         position: relative;
-                        padding: 26px 14px 0 14px;
+                        padding: 18px 8px 0 8px;
                         display: flex;
                         flex-direction: column;
                         align-items: center;
@@ -169,7 +169,7 @@
                         right: 50%;
                         border-top: 2px solid #9AA6A0;
                         width: 50%;
-                        height: 26px;
+                        height: 18px;
                     }
                     .dsr_tree li::after {
                         right: auto;
@@ -202,7 +202,7 @@
                         left: 50%;
                         border-left: 2px solid #9AA6A0;
                         width: 0;
-                        height: 26px;
+                        height: 18px;
                     }
 
                     /* Root row: gap between separate root trees, since this
@@ -230,9 +230,9 @@
                         transform: translateY(-50%);
                     }
                     .dsr_box {
-                        width: 170px;
-                        min-height: 56px;
-                        padding: 8px 10px;
+                        width: 142px;
+                        min-height: 46px;
+                        padding: 6px 8px;
                         border-radius: 4px;
                         text-align: center;
                         display: flex;
@@ -243,14 +243,14 @@
                     }
                     .dsr_box_name {
                         font-weight: 700;
-                        font-size: 12px;
-                        line-height: 1.25;
+                        font-size: 11px;
+                        line-height: 1.2;
                     }
                     .dsr_box_badge {
-                        font-size: 10px;
+                        font-size: 9px;
                         background: rgba(255,255,255,0.5);
                         border-radius: 10px;
-                        padding: 1px 8px;
+                        padding: 1px 6px;
                     }
 
                     /* PDF-matched colors, same values as department_chart_types'
@@ -274,24 +274,41 @@
                     .dsr_level_3 {
                         background-color: #d6e4ef; border: 2px solid #9db8cc;
                         border-top: 6px solid #6f97b5; color: #16324a;
-                        width: 155px; min-height: 48px;
+                        width: 132px; min-height: 40px;
                     }
                     .dsr_level_4 {
                         background-color: #eef3f7; border: 2px solid #c3d3e0;
                         border-top: 6px solid #9db8cc; color: #16324a;
-                        width: 145px; min-height: 42px;
+                        width: 122px; min-height: 36px;
                     }
 
                     /* Committee sideways chain */
                     .dsr_committee_chain {
                         position: relative;
-                        margin-left: 22px;
-                        padding-left: 22px;
+                        margin-left: 16px;
+                        padding-left: 16px;
                         border-left: 2px solid #9AA6A0;
                         display: flex;
                         flex-direction: column;
-                        gap: 6px;
+                        gap: 5px;
                         justify-content: center;
+                    }
+                    /* The margin-left above leaves a 22px gap between a box
+                       and its chain's own bus (the border-left): draw the
+                       first hop across that gap here, same tie the chain's
+                       own items use for every hop after it. Vertically
+                       centered on the chain's own box the same way -- the
+                       chain is always position:absolute (either rule below)
+                       with a translateY(-50%) that centers IT on its parent
+                       box, so the chain's own 50% lines up with that box. */
+                    .dsr_committee_chain::before {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 50%;
+                        width: 16px;
+                        height: 0;
+                        border-top: 2px solid #9AA6A0;
                     }
                     /* Same fix as .dsr_node_row above, applied recursively:
                        a committee's OWN sub-chain must not stay in normal
@@ -312,19 +329,19 @@
                     .dsr_committee_item::before {
                         content: '';
                         position: absolute;
-                        left: -22px;
+                        left: -16px;
                         top: 50%;
-                        width: 22px;
+                        width: 16px;
                         height: 0;
                         border-top: 2px solid #9AA6A0;
                     }
                     .dsr_committee_item .dsr_box {
-                        width: 150px;
-                        min-height: 40px;
-                        padding: 6px 8px;
+                        width: 122px;
+                        min-height: 32px;
+                        padding: 4px 6px;
                     }
                     .dsr_committee_item .dsr_box_name {
-                        font-size: 11px;
+                        font-size: 10px;
                         font-weight: 600;
                     }
 
@@ -333,20 +350,19 @@
                        branch doesn't spread the whole page sideways. */
                     .dsr_vlist {
                         position: relative;
-                        margin: 20px 0 0 36px;
-                        padding-left: 22px;
-                        border-left: 2px solid #9AA6A0;
+                        margin: 12px 0 0 26px;
+                        padding-left: 16px;
                         display: flex;
                         flex-direction: column;
-                        gap: 10px;
+                        gap: 7px;
                     }
                     .dsr_vlist::before {
                         content: '';
                         position: absolute;
-                        top: -20px;
+                        top: -12px;
                         left: -2px;
                         width: 0;
-                        height: 20px;
+                        height: 12px;
                         border-left: 2px solid #9AA6A0;
                     }
                     .dsr_vitem {
@@ -355,11 +371,38 @@
                     .dsr_vitem::before {
                         content: '';
                         position: absolute;
-                        left: -22px;
-                        top: 26px;
-                        width: 22px;
+                        left: -16px;
+                        top: 19px;
+                        width: 16px;
                         height: 0;
                         border-top: 2px solid #9AA6A0;
+                    }
+                    /* Spine segment, drawn per item instead of one
+                       border-left on .dsr_vlist itself: a vitem with its
+                       own children renders its own nested .dsr_vlist BELOW
+                       its box, in normal flow, so it can be far taller than
+                       its own box -- a single container-level border would
+                       run through that nested content all the way to the
+                       bottom of the LAST sibling's subtree, dangling well
+                       past its actual tie point instead of stopping there.
+                       Each item instead draws only its own short piece: up
+                       to its own tie point always, and on through the flex
+                       gap to the next item's top only when there IS a next
+                       item -- so the line naturally ends at the last
+                       sibling's tie point, however tall that sibling's own
+                       children render. */
+                    .dsr_vitem::after {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 0;
+                        width: 0;
+                        height: 19px;
+                        border-left: 2px solid #9AA6A0;
+                    }
+                    .dsr_vitem:not(:last-child)::after {
+                        height: auto;
+                        bottom: -7px;
                     }
                     .dsr_vitem > .dsr_node_row {
                         justify-content: flex-start;
@@ -367,24 +410,39 @@
 
                     .dsr_legend {
                         position: fixed;
-                        bottom: 20px;
-                        right: 20px;
+                        bottom: 12px;
+                        right: 12px;
                         display: flex;
-                        gap: 6px;
+                        gap: 5px;
                         background: #ffffff;
                         border: 1px solid #E0E0E0;
                         border-radius: 6px;
-                        padding: 8px 10px;
+                        padding: 6px 8px;
                         box-shadow: 0 2px 10px rgba(0,0,0,0.08);
                     }
                     .dsr_legend_item {
                         display: flex;
                         align-items: center;
-                        gap: 5px;
-                        font-size: 11px;
+                        gap: 4px;
+                        font-size: 10px;
                         font-weight: 600;
-                        padding: 3px 8px;
+                        padding: 2px 6px;
                         border-radius: 4px;
+                    }
+
+                    /* Printing: force landscape and try to get everything
+                       on one page -- how far that actually goes still
+                       depends on how much data renders (a very wide/deep
+                       structure may still need the browser's own "Fit to
+                       page width"/"Scale" print option on top of this). */
+                    @page {
+                        size: landscape;
+                        margin: 8mm;
+                    }
+                    @media print {
+                        body { background: #ffffff; padding: 0; }
+                        .dsr_tree_scroll { overflow: visible; padding: 6px 0; }
+                        .dsr_legend { position: static; margin: 14px 0 0 0; box-shadow: none; }
                     }
                 </style>
             </head>
