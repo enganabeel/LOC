@@ -322,7 +322,7 @@
                     .dsr_committee_item > .dsr_committee_chain {
                         position: absolute;
                         left: 100%;
-                        top: 50%;
+                        top: 25%;
                         transform: translateY(-50%);
                     }
                     .dsr_committee_item::before {
