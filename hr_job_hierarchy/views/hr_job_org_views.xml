@@ -41,6 +41,7 @@
                 <field name="chart_color_class"/>
                 <field name="is_available"/>
                 <field name="is_ceo_office"/>
+                <field name="needed_employees"/>
 
                 <templates>
                     <t t-name="org-box">
@@ -63,11 +64,18 @@
                                     </div>
                                 </t>
                             </div>
-                            <t t-if="record.data.no_of_employee">
-                                <span class="badge o_org_job_badge align-self-center" title="Employees in this position">
-                                    <i class="fa fa-users me-1"/> <field name="no_of_employee"/>
-                                </span>
-                            </t>
+                            <div class="d-flex gap-1 justify-content-center align-items-center">
+                                <t t-if="record.data.no_of_employee">
+                                    <span class="badge o_org_job_badge" title="Employees in this position">
+                                        <i class="fa fa-users me-1"/> <field name="no_of_employee"/>
+                                    </span>
+                                </t>
+                                <t t-if="record.data.needed_employees &gt; 0">
+                                    <span class="badge o_org_job_needed_badge" title="Additional employees needed to reach Target">
+                                        <i class="fa fa-exclamation-circle me-1"/> <field name="needed_employees"/>
+                                    </span>
+                                </t>
+                            </div>
                         </div>
                     </t>
                 </templates>
