@@ -17,6 +17,9 @@
                     <field string="Employees" name="no_of_employee" widget="statinfo"/>
                 </button>
             </xpath>
+            <xpath expr="//field[@name='no_of_recruitment']" position="after">
+                <field name="needed_employees"/>
+            </xpath>
         </field>
     </record>
 
