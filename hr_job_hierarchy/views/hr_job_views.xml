@@ -17,8 +17,19 @@
                     <field string="Employees" name="no_of_employee" widget="statinfo"/>
                 </button>
             </xpath>
-            <xpath expr="//field[@name='no_of_recruitment']" position="after">
-                <field name="needed_employees"/>
+            <!--
+                position="after" on the field itself would land inside
+                Target's own row (it's rendered as "Target [n] new
+                Employees" in one inline group), squeezing our field
+                between the number and that text instead of below it as
+                its own labeled row. Go one level up instead, after
+                Target's whole row, so this becomes its own row below it.
+            -->
+            <xpath expr="//field[@name='no_of_recruitment']/.." position="after">
+                <label for="needed_employees"/>
+                <div>
+                    <field name="needed_employees"/>
+                </div>
             </xpath>
         </field>
     </record>
