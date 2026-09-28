@@ -65,43 +65,38 @@
 
 /* Level 0: a root position (no parent) */
 .o_org_job_card.o_org_job_level_0 {
-    background-color: #0D3B23 !important;
-    border: 2px solid #0A2E21 !important;
-    border-top: 6px solid #072319 !important;
+    background-color: #2E523F !important;
+    border-top: 6px solid #182D22 !important;
     color: #ffffff !important;
 }
 .o_org_job_card.o_org_job_level_0 .o_org_job_department { color: #D4AF37 !important; }
 
 /* Level 1: direct reports of a root */
 .o_org_job_card.o_org_job_level_1 {
-    background-color: #1B5E3F !important;
-    border: 2px solid #14472F !important;
-    border-top: 6px solid #0D3B23 !important;
-    color: #ffffff !important;
+    background-color: #DCE3ED !important;
+    border-top: 6px solid #7C95B2 !important;
+    color: #1F3148 !important;
 }
 
 /* Level 2 */
 .o_org_job_card.o_org_job_level_2 {
-    background-color: #E3EEE7 !important;
-    border: 2px solid #6FA98A !important;
-    border-top: 6px solid #1B5E3F !important;
-    color: #0D3B23 !important;
+    background-color: #F2F2F6 !important;
+    border-top: 6px solid #A6B6CA !important;
+    color: #1F3148 !important;
 }
 
 /* Level 3 */
 .o_org_job_card.o_org_job_level_3 {
-    background-color: #F3F8F5 !important;
-    border: 2px solid #C9D6CF !important;
-    border-top: 6px solid #6FA98A !important;
-    color: #0D3B23 !important;
+    background-color: #FAFBFC !important;
+    border-top: 6px solid #C9D2DE !important;
+    color: #1F3148 !important;
 }
 
 /* Level 4 and deeper */
 .o_org_job_card.o_org_job_level_4 {
     background-color: #ffffff !important;
-    border: 2px solid #E4EAE7 !important;
-    border-top: 6px solid #C9D6CF !important;
-    color: #444444 !important;
+    border-top: 6px solid #E4EAF0 !important;
+    color: #1F3148 !important;
 }
 
 /* CEO Office position: overrides the level color with the same grey used
