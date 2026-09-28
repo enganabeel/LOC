@@ -104,15 +104,6 @@
     color: #444444 !important;
 }
 
-/* Available position: overrides the level color with light yellow, at any depth */
-.o_org_job_card.o_org_job_available {
-    background-color: #FFF7D6 !important;
-    border: 2px solid #E6C947 !important;
-    border-top: 6px solid #D4AF37 !important;
-    color: #4A3F0A !important;
-}
-.o_org_job_card.o_org_job_available .o_org_job_department { color: #6B5B0F !important; }
-
 /* CEO Office position: overrides the level color with the same grey used
    for a Committee department (o_org_dept_type_committee below), at any depth */
 .o_org_job_card.o_org_job_ceo_office {
