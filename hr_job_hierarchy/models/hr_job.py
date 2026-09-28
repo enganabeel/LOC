@@ -49,6 +49,16 @@ class HrJob(models.Model):
              'hierarchy_level (capped at 4, so anything 4 levels below a root shares '
              'the deepest color band).',
     )
+    needed_employees = fields.Integer(
+        string='Needed Employees', compute='_compute_needed_employees', store=True,
+        help='Target minus the current number of employees in this position. '
+             'Negative when there are more employees than the target.',
+    )
+
+    @api.depends('no_of_recruitment', 'no_of_employee')
+    def _compute_needed_employees(self):
+        for job in self:
+            job.needed_employees = (job.no_of_recruitment or 0) - (job.no_of_employee or 0)
 
     @api.depends('parent_id', 'parent_id.hierarchy_level')
     def _compute_hierarchy_level(self):

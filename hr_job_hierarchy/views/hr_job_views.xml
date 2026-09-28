@@ -12,6 +12,14 @@
                 <field name="is_available"/>
                 <field name="is_ceo_office"/>
             </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" name="action_view_job_employees" type="object" icon="fa-users">
+                    <field string="Employees" name="no_of_employee" widget="statinfo"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='no_of_recruitment']" position="after">
+                <field name="needed_employees"/>
+            </xpath>
         </field>
     </record>
 
