@@ -36,6 +36,26 @@
     </template>
 
     <!--
+        Same idea as the Committee chain above, mirrored to the OTHER side
+        of the parent box (left instead of right) for dept_type='ceo_assistant'.
+    -->
+    <template id="department_structure_ceo_assistant_chain">
+        <div class="dsr_ceo_assistant_item">
+            <div class="dsr_box dsr_ceo_assistant">
+                <div class="dsr_box_name" t-esc="node.name"/>
+            </div>
+            <t t-set="sub_assistants" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type == 'ceo_assistant').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
+            <div t-if="sub_assistants" class="dsr_ceo_assistant_chain">
+                <t t-foreach="sub_assistants" t-as="sub_node">
+                    <t t-call="hr_job_hierarchy.department_structure_ceo_assistant_chain">
+                        <t t-set="node" t-value="sub_node"/>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </template>
+
+    <!--
         Shared node content (box + committee chain + own children), called
         from both wrapper templates below. "vertical" means "my own
         children render as an indented vertical stack, not a horizontal
@@ -50,7 +70,15 @@
     -->
     <template id="department_structure_node_content">
         <div class="dsr_node_row">
-            <div t-attf-class="dsr_box #{'dsr_ceo' if node.dept_type == 'ceo' else 'dsr_committee' if node.dept_type == 'committee' else 'dsr_level_1' if node.dept_type == 'sector' else 'dsr_level_2' if node.dept_type == 'executive' else 'dsr_level_3' if node.dept_type == 'department' else 'dsr_level_4'}">
+            <t t-set="ceo_assistants" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type == 'ceo_assistant').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
+            <div t-if="ceo_assistants" class="dsr_ceo_assistant_chain">
+                <t t-foreach="ceo_assistants" t-as="assistant_node">
+                    <t t-call="hr_job_hierarchy.department_structure_ceo_assistant_chain">
+                        <t t-set="node" t-value="assistant_node"/>
+                    </t>
+                </t>
+            </div>
+            <div t-attf-class="dsr_box #{'dsr_ceo' if node.dept_type == 'ceo' else 'dsr_committee' if node.dept_type == 'committee' else 'dsr_ceo_assistant' if node.dept_type == 'ceo_assistant' else 'dsr_level_1' if node.dept_type == 'sector' else 'dsr_level_2' if node.dept_type == 'executive' else 'dsr_level_3' if node.dept_type == 'department' else 'dsr_level_4'}">
                 <div class="dsr_box_name" t-esc="node.name"/>
                 <div t-if="node.total_employee" class="dsr_box_badge">
                     <i class="fa fa-users"/> <t t-esc="node.total_employee"/>
@@ -65,7 +93,7 @@
                 </t>
             </div>
         </div>
-        <t t-set="normal_children" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type != 'committee').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
+        <t t-set="normal_children" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type not in ('committee', 'ceo_assistant')).sorted(key=lambda c: (c.sequence, c.name or ''))"/>
         <t t-set="children_vertical" t-value="1 if (vertical or depth &gt;= 2) else 0"/>
         <t t-if="normal_children">
             <ul t-if="not children_vertical" class="dsr_tree">
@@ -229,6 +257,12 @@
                         top: 50%;
                         transform: translateY(-50%);
                     }
+                    .dsr_node_row > .dsr_ceo_assistant_chain {
+                        position: absolute;
+                        right: 100%;
+                        top: 50%;
+                        transform: translateY(-50%);
+                    }
                     .dsr_box {
                         width: 142px;
                         min-height: 46px;
@@ -262,6 +296,10 @@
                     .dsr_committee {
                         background-color: #FFF7D6; border: 2px solid #E6C947;
                         border-top: 6px solid #D4AF37; color: #4A3F0A;
+                    }
+                    .dsr_ceo_assistant {
+                        background-color: #e0e0e0; border: 2px solid #c2c2c2;
+                        border-top: 6px solid #a3a3a3; color: #212529;
                     }
                     .dsr_level_1 {
                         background-color: #14543d; border: 2px solid #0d3b2a;
@@ -372,6 +410,72 @@
                         padding: 4px 6px;
                     }
                     .dsr_committee_item .dsr_box_name {
+                        font-size: 10px;
+                        font-weight: 600;
+                    }
+
+                    /* CEO Assistant sideways chain: the exact mirror of the
+                       Committee chain above, on the left of its parent box
+                       instead of the right -- same rules, every left/right
+                       swapped. */
+                    .dsr_ceo_assistant_chain {
+                        position: relative;
+                        margin-right: 16px;
+                        padding-right: 16px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 5px;
+                        justify-content: center;
+                    }
+                    .dsr_ceo_assistant_chain::before {
+                        content: '';
+                        position: absolute;
+                        right: -16px;
+                        top: 50%;
+                        width: 16px;
+                        height: 0;
+                        border-top: 2px solid #9AA6A0;
+                    }
+                    .dsr_ceo_assistant_item {
+                        position: relative;
+                    }
+                    .dsr_ceo_assistant_item > .dsr_ceo_assistant_chain {
+                        position: absolute;
+                        right: 100%;
+                        top: 50%;
+                        transform: translateY(-50%);
+                    }
+                    .dsr_ceo_assistant_item::before {
+                        content: '';
+                        position: absolute;
+                        right: -16px;
+                        top: 50%;
+                        width: 16px;
+                        height: 0;
+                        border-top: 2px solid #9AA6A0;
+                    }
+                    .dsr_ceo_assistant_item::after {
+                        content: '';
+                        position: absolute;
+                        right: -16px;
+                        top: 0;
+                        width: 0;
+                        height: 50%;
+                        border-left: 2px solid #9AA6A0;
+                    }
+                    .dsr_ceo_assistant_item:not(:last-child)::after {
+                        height: auto;
+                        bottom: -5px;
+                    }
+                    .dsr_ceo_assistant_item:only-child::after {
+                        display: none;
+                    }
+                    .dsr_ceo_assistant_item .dsr_box {
+                        width: 122px;
+                        min-height: 32px;
+                        padding: 4px 6px;
+                    }
+                    .dsr_ceo_assistant_item .dsr_box_name {
                         font-size: 10px;
                         font-weight: 600;
                     }
