@@ -81,4 +81,21 @@ action = env.ref('hr_job_hierarchy.action_report_hr_job_by_department').report_a
               groups="hr.group_hr_user"
               sequence="64"/>
 
+    <record id="action_print_department_structure" model="ir.actions.server">
+        <field name="name">Department Structure (PDF)</field>
+        <field name="model_id" ref="hr.model_hr_department"/>
+        <field name="state">code</field>
+        <field name="code">
+departments = model.search([('company_id', 'in', env.companies.ids)])
+action = env.ref('hr_job_hierarchy.action_report_department_structure').report_action(departments)
+        </field>
+    </record>
+
+    <menuitem id="menu_print_department_structure"
+              name="Department Structure (PDF)"
+              parent="hr.hr_menu_hr_reports"
+              action="action_print_department_structure"
+              groups="hr.group_hr_user"
+              sequence="65"/>
+
 </odoo>
