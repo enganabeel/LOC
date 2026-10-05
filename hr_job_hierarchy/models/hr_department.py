@@ -19,7 +19,6 @@ class HrDepartment(models.Model):
     )
     dept_type_branch = fields.Selection(
         selection_add=[('ceo_assistant', 'CEO Assistant')],
-        ondelete={'ceo_assistant': 'set default'},
     )
 
     job_count = fields.Integer(string='Job Position Count', compute='_compute_job_count')
