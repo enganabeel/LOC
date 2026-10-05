@@ -14,92 +14,97 @@
         department_chart_types documents as "PDF-matched" in its own
         org_view.scss, reused here rather than re-guessed.
 
-        No third-party chart widget involved: pure server-rendered HTML.
-        Boxes are positioned by ordinary flex CSS; the connecting lines
-        between them are NOT CSS border/pseudo-element tricks (an earlier
-        version of this report did that, and every variant of "a branch
-        is taller than its sibling" broke the lines in a new way each
-        time). Instead, a small script measures each box's actual
-        rendered position after layout (getBoundingClientRect) and draws
-        plain SVG lines between real coordinates, so a line is always
-        anchored to where its box truly is, however tall any sibling's
-        own subtree renders.
+        No third-party chart widget involved: pure server-rendered HTML,
+        so there is no per-row/per-column layout engine fighting the
+        PDF's layout, every box is positioned by ordinary CSS.
     -->
+
+    <template id="department_structure_committee_chain">
+        <div class="dsr_committee_item">
+            <div class="dsr_box dsr_committee">
+                <div class="dsr_box_name" t-esc="node.name"/>
+            </div>
+            <t t-set="sub_committees" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type == 'committee').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
+            <div t-if="sub_committees" class="dsr_committee_chain">
+                <t t-foreach="sub_committees" t-as="sub_node">
+                    <t t-call="hr_job_hierarchy.department_structure_committee_chain">
+                        <t t-set="node" t-value="sub_node"/>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </template>
 
     <!--
-        One recursive template for every node in the tree: a normal
-        department, a committee-chain item, or a vertically-stacked one.
-        The layout differs (row / sideways column / indented column) but
-        the box markup and the "connect me to my parent" bookkeeping is
-        identical, so there is one template instead of three.
-
-        parent_id: the id to draw a line FROM (empty for a root).
-        relation: 'tree' (normal top-down), 'committee' (sideways chain)
-          or 'vlist' (indented vertical stack). read by the script to
-          pick which elbow shape to draw for this node's own incoming
-          line, and read by the CSS to decide how to lay this node's
-          OWN children out.
-        depth / vertical: same "sticky, starts at the 3rd row" rule as
-          before, only for normal (non-committee) children.
-        show_children: false for a committee-chain item, which only
-          recurses into its own sub-committees, never into normal
-          children (same scope the old committee template had).
+        Shared node content (box + committee chain + own children), called
+        from both wrapper templates below. "vertical" means "my own
+        children render as an indented vertical stack, not a horizontal
+        row". Driven by "depth" (0 for a root, +1 per normal-child step),
+        NOT by dept_type: some branches in the real data go straight from
+        Sector to Department with no Executive Department node in
+        between, so a dept_type=='executive' trigger missed those
+        entirely. depth >= 2 means "my children are the 3rd row", which
+        is what starts the vertical stack, and it stays on for every
+        descendant once set, the same "sticky" rule the other charts in
+        this module use for hanging layout.
     -->
-    <template id="department_structure_subtree">
-        <div class="dsr_subtree">
-            <div class="dsr_row_with_committees">
-                <div class="dsr_node"
-                     t-att-data-id="node.id"
-                     t-att-data-parent="parent_id or ''"
-                     t-att-data-relation="relation">
-                    <div t-attf-class="dsr_box #{'dsr_ceo' if node.dept_type == 'ceo' else 'dsr_committee' if node.dept_type == 'committee' else 'dsr_level_1' if node.dept_type == 'sector' else 'dsr_level_2' if node.dept_type == 'executive' else 'dsr_level_3' if node.dept_type == 'department' else 'dsr_level_4'}">
-                        <div class="dsr_box_name" t-esc="node.name"/>
-                        <div t-if="node.total_employee" class="dsr_box_badge">
-                            <i class="fa fa-users"/> <t t-esc="node.total_employee"/>
-                        </div>
-                    </div>
-                </div>
-                <t t-set="committees" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type == 'committee').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
-                <div t-if="committees" class="dsr_committee_col">
-                    <t t-foreach="committees" t-as="committee_node">
-                        <t t-call="hr_job_hierarchy.department_structure_subtree">
-                            <t t-set="node" t-value="committee_node"/>
-                            <t t-set="parent_id" t-value="node.id"/>
-                            <t t-set="relation" t-value="'committee'"/>
-                            <t t-set="depth" t-value="depth + 1"/>
-                            <t t-set="vertical" t-value="vertical"/>
-                            <t t-set="show_children" t-value="False"/>
-                        </t>
-                    </t>
+    <template id="department_structure_node_content">
+        <div class="dsr_node_row">
+            <div t-attf-class="dsr_box #{'dsr_ceo' if node.dept_type == 'ceo' else 'dsr_committee' if node.dept_type == 'committee' else 'dsr_level_1' if node.dept_type == 'sector' else 'dsr_level_2' if node.dept_type == 'executive' else 'dsr_level_3' if node.dept_type == 'department' else 'dsr_level_4'}">
+                <div class="dsr_box_name" t-esc="node.name"/>
+                <div t-if="node.total_employee" class="dsr_box_badge">
+                    <i class="fa fa-users"/> <t t-esc="node.total_employee"/>
                 </div>
             </div>
-            <t t-if="show_children">
-                <t t-set="normal_children" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type != 'committee').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
-                <t t-set="children_vertical" t-value="1 if (vertical or depth &gt;= 2) else 0"/>
-                <div t-if="normal_children and not children_vertical" class="dsr_children_row">
-                    <t t-foreach="normal_children" t-as="child_node">
-                        <t t-call="hr_job_hierarchy.department_structure_subtree">
-                            <t t-set="node" t-value="child_node"/>
-                            <t t-set="parent_id" t-value="node.id"/>
-                            <t t-set="relation" t-value="'tree'"/>
-                            <t t-set="depth" t-value="depth + 1"/>
-                            <t t-set="vertical" t-value="children_vertical"/>
-                            <t t-set="show_children" t-value="True"/>
-                        </t>
+            <t t-set="committees" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type == 'committee').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
+            <div t-if="committees" class="dsr_committee_chain">
+                <t t-foreach="committees" t-as="committee_node">
+                    <t t-call="hr_job_hierarchy.department_structure_committee_chain">
+                        <t t-set="node" t-value="committee_node"/>
                     </t>
-                </div>
-                <div t-if="normal_children and children_vertical" class="dsr_children_col">
-                    <t t-foreach="normal_children" t-as="child_node">
-                        <t t-call="hr_job_hierarchy.department_structure_subtree">
-                            <t t-set="node" t-value="child_node"/>
-                            <t t-set="parent_id" t-value="node.id"/>
-                            <t t-set="relation" t-value="'vlist'"/>
-                            <t t-set="depth" t-value="depth + 1"/>
-                            <t t-set="vertical" t-value="children_vertical"/>
-                            <t t-set="show_children" t-value="True"/>
-                        </t>
+                </t>
+            </div>
+        </div>
+        <t t-set="normal_children" t-value="node.child_ids.filtered(lambda c: c.active and c.dept_type != 'committee').sorted(key=lambda c: (c.sequence, c.name or ''))"/>
+        <t t-set="children_vertical" t-value="1 if (vertical or depth &gt;= 2) else 0"/>
+        <t t-if="normal_children">
+            <ul t-if="not children_vertical" class="dsr_tree">
+                <t t-foreach="normal_children" t-as="child_node">
+                    <t t-call="hr_job_hierarchy.department_structure_node_horizontal">
+                        <t t-set="node" t-value="child_node"/>
+                        <t t-set="vertical" t-value="children_vertical"/>
+                        <t t-set="depth" t-value="depth + 1"/>
                     </t>
-                </div>
+                </t>
+            </ul>
+            <div t-if="children_vertical" class="dsr_vlist">
+                <t t-foreach="normal_children" t-as="child_node">
+                    <t t-call="hr_job_hierarchy.department_structure_node_vertical">
+                        <t t-set="node" t-value="child_node"/>
+                        <t t-set="vertical" t-value="children_vertical"/>
+                        <t t-set="depth" t-value="depth + 1"/>
+                    </t>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="department_structure_node_horizontal">
+        <li>
+            <t t-call="hr_job_hierarchy.department_structure_node_content">
+                <t t-set="node" t-value="node"/>
+                <t t-set="vertical" t-value="vertical"/>
+                <t t-set="depth" t-value="depth"/>
+            </t>
+        </li>
+    </template>
+
+    <template id="department_structure_node_vertical">
+        <div class="dsr_vitem">
+            <t t-call="hr_job_hierarchy.department_structure_node_content">
+                <t t-set="node" t-value="node"/>
+                <t t-set="vertical" t-value="vertical"/>
+                <t t-set="depth" t-value="depth"/>
             </t>
         </div>
     </template>
@@ -129,59 +134,101 @@
                         font-size: 17px;
                     }
                     .dsr_tree_scroll {
-                        overflow: auto;
+                        overflow-x: auto;
                         padding: 10px 0 18px 0;
-                        position: relative;
-                    }
-                    #dsr_connectors {
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        pointer-events: none;
                     }
 
-                    /* Root row: separate root trees sit side by side,
-                       flush against each other (no gap) the same way the
-                       previous version of this report was set up. */
-                    .dsr_roots_row {
+                    /* Classic CSS org-chart connectors: each li carries a
+                       horizontal tick to its siblings' shared bus, and a ul
+                       carries the vertical drop from its parent to that bus. */
+                    ul.dsr_tree, .dsr_tree ul {
+                        list-style: none;
+                        margin: 0;
+                        padding: 0;
                         display: flex;
-                        align-items: flex-start;
-                        gap: 0px;
+                        justify-content: center;
+                    }
+                    .dsr_tree ul {
+                        padding-top: 18px;
                         position: relative;
                     }
-
-                    /* One node's own subtree: its row (box + committees)
-                       stacked above its own children. */
-                    .dsr_subtree {
+                    .dsr_tree li {
+                        position: relative;
+                        padding: 18px 8px 0 8px;
                         display: flex;
                         flex-direction: column;
                         align-items: center;
                     }
+                    .dsr_tree_root > li {
+                        padding-top: 0;
+                    }
+                    .dsr_tree li::before, .dsr_tree li::after {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        right: 50%;
+                        border-top: 2px solid #9AA6A0;
+                        width: 50%;
+                        height: 18px;
+                    }
+                    .dsr_tree li::after {
+                        right: auto;
+                        left: 50%;
+                        border-left: 2px solid #9AA6A0;
+                    }
+                    .dsr_tree_root > li::before, .dsr_tree_root > li::after {
+                        display: none;
+                    }
+                    .dsr_tree li:only-child::before, .dsr_tree li:only-child::after {
+                        display: none;
+                    }
+                    .dsr_tree li:only-child {
+                        padding-top: 0;
+                    }
+                    .dsr_tree li:first-child::before, .dsr_tree li:last-child::after {
+                        border: none;
+                    }
+                    .dsr_tree li:last-child::before {
+                        border-right: 2px solid #9AA6A0;
+                        border-radius: 0 6px 0 0;
+                    }
+                    .dsr_tree li:first-child::after {
+                        border-radius: 6px 0 0 0;
+                    }
+                    .dsr_tree ul::before {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        left: 50%;
+                        border-left: 2px solid #9AA6A0;
+                        width: 0;
+                        height: 18px;
+                    }
 
-                    /* Relative positioning here is the anchor for the
-                       committee column below: pulling it out of the flex
-                       flow keeps this row's effective width equal to the
-                       box alone, so the box -- not box+committees
-                       combined -- is what .dsr_subtree centers above its
-                       own children. The connector lines don't actually
-                       depend on this (they're measured from the box's
-                       real position either way), but it keeps the chart
-                       visually centered the way the original design
-                       intended. */
-                    .dsr_row_with_committees {
+                    /* Root row: gap between separate root trees, since this
+                       is plain flexbox now, not a shared-canvas chart widget. */
+                    ul.dsr_tree {
+                        gap: 0px;
+                        align-items: flex-start;
+                    }
+
+                    /* Node box. Relative positioning is the anchor for the
+                       top-level committee chain below: pulling that chain out
+                       of the flex flow keeps this row's effective width equal
+                       to the box alone, so the li's own centering (and the
+                       connector lines to ITS children) lines up with the box,
+                       not with box+chain combined. */
+                    .dsr_node_row {
+                        display: flex;
+                        align-items: center;
                         position: relative;
                     }
-                    .dsr_committee_col {
+                    .dsr_node_row > .dsr_committee_chain {
                         position: absolute;
                         left: 100%;
                         top: 50%;
                         transform: translateY(-50%);
-                        margin-left: 34px;
-                        display: flex;
-                        flex-direction: column;
-                        gap: 10px;
                     }
-
                     .dsr_box {
                         width: 142px;
                         min-height: 46px;
@@ -193,8 +240,6 @@
                         align-items: center;
                         justify-content: center;
                         gap: 4px;
-                        position: relative;
-                        z-index: 1;
                     }
                     .dsr_box_name {
                         font-weight: 700;
@@ -237,38 +282,166 @@
                         width: 122px; min-height: 36px;
                     }
 
-                    /* Committee items are their own (smaller) box size,
-                       same as before. */
-                    .dsr_committee_col .dsr_box {
+                    /* Committee sideways chain */
+                    .dsr_committee_chain {
+                        position: relative;
+                        margin-left: 16px;
+                        padding-left: 16px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 5px;
+                        justify-content: center;
+                    }
+                    /* The margin-left above leaves a 22px gap between a box
+                       and its chain's own bus (the border-left): draw the
+                       first hop across that gap here, same tie the chain's
+                       own items use for every hop after it. Vertically
+                       centered on the chain's own box the same way -- the
+                       chain is always position:absolute (either rule below)
+                       with a translateY(-50%) that centers IT on its parent
+                       box, so the chain's own 50% lines up with that box. */
+                    .dsr_committee_chain::before {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 50%;
+                        width: 16px;
+                        height: 0;
+                        border-top: 2px solid #9AA6A0;
+                    }
+                    /* Same fix as .dsr_node_row above, applied recursively:
+                       a committee's OWN sub-chain must not stay in normal
+                       flow either, or a deeply-nested branch balloons that
+                       item's height and drags unrelated siblings (e.g. a
+                       plain "Secretary" item next to a "Board of Directors"
+                       item that has its own sub-committees) far out of
+                       position in the shared vertical stack. */
+                    .dsr_committee_item {
+                        position: relative;
+                    }
+                    .dsr_committee_item > .dsr_committee_chain {
+                        position: absolute;
+                        left: 100%;
+                        top: 25%;
+                        transform: translateY(-50%);
+                    }
+                    .dsr_committee_item::before {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 50%;
+                        width: 16px;
+                        height: 0;
+                        border-top: 2px solid #9AA6A0;
+                    }
+                    /* Same per-item spine idea as .dsr_vitem below, in place
+                       of one border-left on .dsr_committee_chain itself: a
+                       container-level border always spans the container's
+                       full height, i.e. from the first item's own TOP to the
+                       last item's own BOTTOM, which overshoots past both
+                       ends' true tie points (each item's own 50%, not its
+                       edges) -- small when siblings are plain boxes, but the
+                       same overshoot idea as the .dsr_vlist bug. Height:50%
+                       (not a fixed pixel value) because a committee item's
+                       own height IS just its box (see the position:absolute
+                       fix above), so 50% always lands exactly on its tie
+                       point regardless of exact box height/text wrap. */
+                    .dsr_committee_item::after {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 0;
+                        width: 0;
+                        height: 50%;
+                        border-left: 2px solid #9AA6A0;
+                    }
+                    .dsr_committee_item:not(:last-child)::after {
+                        height: auto;
+                        bottom: -5px;
+                    }
+                    /* A lone child has nothing to connect vertically to --
+                       without this it still draws a pointless stub half the
+                       height of its own box, crossing its own horizontal tie
+                       for no reason (same idea as .dsr_tree li:only-child). */
+                    .dsr_committee_item:only-child::after {
+                        display: none;
+                    }
+                    .dsr_committee_item .dsr_box {
                         width: 122px;
                         min-height: 32px;
                         padding: 4px 6px;
                     }
-                    .dsr_committee_col .dsr_box_name {
+                    .dsr_committee_item .dsr_box_name {
                         font-size: 10px;
                         font-weight: 600;
                     }
 
-                    /* Normal (horizontal) children: a row below the
-                       parent, with room above reserved for the elbow
-                       the script draws. */
-                    .dsr_children_row {
-                        display: flex;
-                        flex-direction: row;
-                        gap: 28px;
-                        margin-top: 36px;
-                    }
-
-                    /* Vertical stack, from N-3 (Department) down: a
-                       simple indented column instead of a horizontal
-                       row, so a wide branch doesn't spread the whole
-                       page sideways. */
-                    .dsr_children_col {
+                    /* Vertical stack, from N-3 (Department) down: a simple
+                       indented list instead of a horizontal row, so a wide
+                       branch doesn't spread the whole page sideways. */
+                    .dsr_vlist {
+                        position: relative;
+                        margin: 12px 0 0 26px;
+                        padding-left: 16px;
                         display: flex;
                         flex-direction: column;
-                        gap: 14px;
-                        margin: 24px 0 0 54px;
-                        align-self: flex-start;
+                        gap: 7px;
+                    }
+                    .dsr_vlist::before {
+                        content: '';
+                        position: absolute;
+                        top: -12px;
+                        left: -2px;
+                        width: 0;
+                        height: 12px;
+                        border-left: 2px solid #9AA6A0;
+                    }
+                    .dsr_vitem {
+                        position: relative;
+                    }
+                    .dsr_vitem::before {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 19px;
+                        width: 16px;
+                        height: 0;
+                        border-top: 2px solid #9AA6A0;
+                    }
+                    /* Spine segment, drawn per item instead of one
+                       border-left on .dsr_vlist itself: a vitem with its
+                       own children renders its own nested .dsr_vlist BELOW
+                       its box, in normal flow, so it can be far taller than
+                       its own box -- a single container-level border would
+                       run through that nested content all the way to the
+                       bottom of the LAST sibling's subtree, dangling well
+                       past its actual tie point instead of stopping there.
+                       Each item instead draws only its own short piece: up
+                       to its own tie point always, and on through the flex
+                       gap to the next item's top only when there IS a next
+                       item -- so the line naturally ends at the last
+                       sibling's tie point, however tall that sibling's own
+                       children render. */
+                    .dsr_vitem::after {
+                        content: '';
+                        position: absolute;
+                        left: -16px;
+                        top: 0;
+                        width: 0;
+                        height: 19px;
+                        border-left: 2px solid #9AA6A0;
+                    }
+                    .dsr_vitem:not(:last-child)::after {
+                        height: auto;
+                        bottom: -7px;
+                    }
+                    /* Same reasoning as .dsr_committee_item:only-child below:
+                       a lone child has nothing to connect vertically to. */
+                    .dsr_vitem:only-child::after {
+                        display: none;
+                    }
+                    .dsr_vitem > .dsr_node_row {
+                        justify-content: flex-start;
                     }
 
                     .dsr_legend {
@@ -282,7 +455,6 @@
                         border-radius: 6px;
                         padding: 6px 8px;
                         box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-                        z-index: 2;
                     }
                     .dsr_legend_item {
                         display: flex;
@@ -314,20 +486,16 @@
                 <div class="dsr_header">
                     <h1>Department Structure</h1>
                 </div>
-                <div class="dsr_tree_scroll" id="dsr_scroll">
-                    <svg id="dsr_connectors"></svg>
-                    <div class="dsr_roots_row">
+                <div class="dsr_tree_scroll">
+                    <ul class="dsr_tree dsr_tree_root">
                         <t t-foreach="roots" t-as="root_node">
-                            <t t-call="hr_job_hierarchy.department_structure_subtree">
+                            <t t-call="hr_job_hierarchy.department_structure_node_horizontal">
                                 <t t-set="node" t-value="root_node"/>
-                                <t t-set="parent_id" t-value="False"/>
-                                <t t-set="relation" t-value="'tree'"/>
-                                <t t-set="depth" t-value="0"/>
                                 <t t-set="vertical" t-value="0"/>
-                                <t t-set="show_children" t-value="True"/>
+                                <t t-set="depth" t-value="0"/>
                             </t>
                         </t>
-                    </div>
+                    </ul>
                 </div>
                 <div class="dsr_legend">
                     <div class="dsr_legend_item dsr_level_1">N-1</div>
@@ -335,207 +503,6 @@
                     <div class="dsr_legend_item dsr_level_3">N-3</div>
                     <div class="dsr_legend_item dsr_level_4">N-4</div>
                 </div>
-                <script>
-                    (function () {
-                        var STROKE = '#9AA6A0';
-                        var STROKE_WIDTH = 2;
-
-                        function minOf(arr) {
-                            var m = arr[0];
-                            for (var i = 1; i &lt; arr.length; i++) { if (arr[i] &lt; m) m = arr[i]; }
-                            return m;
-                        }
-                        function maxOf(arr) {
-                            var m = arr[0];
-                            for (var i = 1; i &lt; arr.length; i++) { if (arr[i] &gt; m) m = arr[i]; }
-                            return m;
-                        }
-
-                        function draw() {
-                            var container = document.getElementById('dsr_scroll');
-                            var svg = document.getElementById('dsr_connectors');
-                            var content = document.querySelector('.dsr_roots_row');
-                            if (!container || !svg || !content) return;
-
-                            // Size the SVG off the SCROLLABLE CONTAINER, not the
-                            // inner flex row: a committee column is
-                            // position:absolute, and an absolutely positioned
-                            // descendant does not reliably count toward its
-                            // flex-row ancestor's own scrollWidth/scrollHeight in
-                            // every browser, only toward the nearest scrollable
-                            // container's -- sizing off the row risked clipping
-                            // (and silently dropping) any line drawn past that
-                            // under-measured edge.
-                            var width = Math.max(container.scrollWidth, container.clientWidth);
-                            var height = Math.max(container.scrollHeight, container.clientHeight);
-                            svg.setAttribute('width', width);
-                            svg.setAttribute('height', height);
-                            svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-                            while (svg.firstChild) svg.removeChild(svg.firstChild);
-
-                            var originRect = content.getBoundingClientRect();
-
-                            function boxRect(nodeEl) {
-                                var boxEl = nodeEl.querySelector('.dsr_box');
-                                var r = boxEl.getBoundingClientRect();
-                                return {
-                                    left: r.left - originRect.left,
-                                    top: r.top - originRect.top,
-                                    right: r.right - originRect.left,
-                                    bottom: r.bottom - originRect.top,
-                                    centerX: r.left - originRect.left + r.width / 2,
-                                    centerY: r.top - originRect.top + r.height / 2
-                                };
-                            }
-
-                            function line(x1, y1, x2, y2) {
-                                var el = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                                el.setAttribute('x1', x1);
-                                el.setAttribute('y1', y1);
-                                el.setAttribute('x2', x2);
-                                el.setAttribute('y2', y2);
-                                el.setAttribute('stroke', STROKE);
-                                el.setAttribute('stroke-width', STROKE_WIDTH);
-                                el.setAttribute('stroke-linecap', 'square');
-                                svg.appendChild(el);
-                            }
-
-                            var nodeEls = container.querySelectorAll('.dsr_node[data-id]');
-                            var byId = {};
-                            nodeEls.forEach(function (el) { byId[el.getAttribute('data-id')] = el; });
-
-                            // Group siblings by (parent, relation): every node with a
-                            // parent is some parent's child under exactly one relation,
-                            // so this always gives one clean set of siblings per group.
-                            var groups = {};
-                            nodeEls.forEach(function (el) {
-                                var pid = el.getAttribute('data-parent');
-                                if (!pid) return;
-                                var relation = el.getAttribute('data-relation');
-                                var key = pid + '|' + relation;
-                                if (!groups[key]) groups[key] = { parentId: pid, relation: relation, children: [] };
-                                groups[key].children.push(el);
-                            });
-
-                            // Each group is drawn independently and wrapped in its
-                            // own try/catch: one malformed/missing node must not
-                            // silently take the rest of the chart's connectors
-                            // down with it.
-                            Object.keys(groups).forEach(function (key) {
-                                try {
-                                    var g = groups[key];
-                                    var parentEl = byId[g.parentId];
-                                    if (!parentEl) return;
-                                    var pr = boxRect(parentEl);
-                                    var childRects = g.children.map(boxRect);
-                                    if (!childRects.length) return;
-
-                                    if (g.relation === 'tree') {
-                                        // Classic top-down elbow: drop from the parent's
-                                        // bottom-center to a horizontal bus positioned
-                                        // just above the children's own tops, then a tick
-                                        // down into each child's top-center. The bus only
-                                        // ever spans from the first child's center to the
-                                        // last child's center, both read from their real
-                                        // rendered position, so it can never overshoot.
-                                        var busY = minOf(childRects.map(function (r) { return r.top; })) - 16;
-                                        line(pr.centerX, pr.bottom, pr.centerX, busY);
-                                        if (childRects.length > 1) {
-                                            var xs = childRects.map(function (r) { return r.centerX; });
-                                            line(minOf(xs), busY, maxOf(xs), busY);
-                                        }
-                                        childRects.forEach(function (r) {
-                                            line(r.centerX, busY, r.centerX, r.top);
-                                        });
-                                    } else if (g.relation === 'committee') {
-                                        // Sideways chain: tie out from the parent's right
-                                        // edge, vertical bus just left of the children's
-                                        // own left edge, a tick into each child's
-                                        // left-center.
-                                        var busX = minOf(childRects.map(function (r) { return r.left; })) - 18;
-                                        line(pr.right, pr.centerY, busX, pr.centerY);
-                                        if (childRects.length > 1) {
-                                            var ys = childRects.map(function (r) { return r.centerY; });
-                                            line(busX, minOf(ys), busX, maxOf(ys));
-                                        }
-                                        childRects.forEach(function (r) {
-                                            line(busX, r.centerY, r.left, r.centerY);
-                                        });
-                                    } else {
-                                        // Vertical (indented) stack: drop from the
-                                        // parent's bottom down to an indented vertical
-                                        // bus, a tick right into each child's left-center.
-                                        var busX2 = pr.left + 27;
-                                        var dropY = pr.bottom + 12;
-                                        line(pr.left + 4, pr.bottom, pr.left + 4, dropY);
-                                        line(pr.left + 4, dropY, busX2, dropY);
-                                        var ys2 = childRects.map(function (r) { return r.centerY; });
-                                        ys2.push(dropY);
-                                        line(busX2, minOf(ys2), busX2, maxOf(ys2));
-                                        childRects.forEach(function (r) {
-                                            line(busX2, r.centerY, r.left, r.centerY);
-                                        });
-                                    }
-                                } catch (err) {
-                                    if (window.console &amp;&amp; console.error) {
-                                        console.error('dsr_connectors: failed to draw group', key, err);
-                                    }
-                                }
-                            });
-                        }
-
-                        var redrawing = false;
-                        function safeDraw() {
-                            if (redrawing) return;
-                            redrawing = true;
-                            try { draw(); } catch (err) {
-                                if (window.console &amp;&amp; console.error) { console.error('dsr_connectors:', err); }
-                            }
-                            redrawing = false;
-                        }
-
-                        function scheduleRedraws() {
-                            // A real department tree can be large (hundreds of
-                            // boxes) and this page waits on web fonts -- a single
-                            // post-load redraw was not always enough for every
-                            // box's final size to have settled. Keep redrawing on
-                            // a schedule for a few seconds; each pass is cheap and
-                            // fully re-measures from scratch, so whichever pass
-                            // lands after layout has actually settled is correct,
-                            // and any earlier, premature pass is simply overwritten.
-                            [0, 150, 400, 800, 1500, 3000].forEach(function (delay) {
-                                setTimeout(safeDraw, delay);
-                            });
-                            if (document.fonts &amp;&amp; document.fonts.ready) {
-                                document.fonts.ready.then(safeDraw);
-                            }
-                        }
-
-                        if (document.readyState === 'complete') {
-                            scheduleRedraws();
-                        } else {
-                            window.addEventListener('load', scheduleRedraws);
-                        }
-
-                        var resizeTimer;
-                        window.addEventListener('resize', function () {
-                            clearTimeout(resizeTimer);
-                            resizeTimer = setTimeout(safeDraw, 150);
-                        });
-
-                        if (window.ResizeObserver) {
-                            var roRow = document.querySelector('.dsr_roots_row');
-                            if (roRow) {
-                                var roTimer;
-                                var ro = new ResizeObserver(function () {
-                                    clearTimeout(roTimer);
-                                    roTimer = setTimeout(safeDraw, 100);
-                                });
-                                ro.observe(roRow);
-                            }
-                        }
-                    })();
-                </script>
             </body>
         </html>
     </template>
