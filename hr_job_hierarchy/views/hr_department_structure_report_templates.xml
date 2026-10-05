@@ -340,14 +340,34 @@
                         var STROKE = '#9AA6A0';
                         var STROKE_WIDTH = 2;
 
+                        function minOf(arr) {
+                            var m = arr[0];
+                            for (var i = 1; i &lt; arr.length; i++) { if (arr[i] &lt; m) m = arr[i]; }
+                            return m;
+                        }
+                        function maxOf(arr) {
+                            var m = arr[0];
+                            for (var i = 1; i &lt; arr.length; i++) { if (arr[i] &gt; m) m = arr[i]; }
+                            return m;
+                        }
+
                         function draw() {
                             var container = document.getElementById('dsr_scroll');
                             var svg = document.getElementById('dsr_connectors');
                             var content = document.querySelector('.dsr_roots_row');
                             if (!container || !svg || !content) return;
 
-                            var width = Math.max(content.scrollWidth, content.offsetWidth);
-                            var height = Math.max(content.scrollHeight, content.offsetHeight);
+                            // Size the SVG off the SCROLLABLE CONTAINER, not the
+                            // inner flex row: a committee column is
+                            // position:absolute, and an absolutely positioned
+                            // descendant does not reliably count toward its
+                            // flex-row ancestor's own scrollWidth/scrollHeight in
+                            // every browser, only toward the nearest scrollable
+                            // container's -- sizing off the row risked clipping
+                            // (and silently dropping) any line drawn past that
+                            // under-measured edge.
+                            var width = Math.max(container.scrollWidth, container.clientWidth);
+                            var height = Math.max(container.scrollHeight, container.clientHeight);
                             svg.setAttribute('width', width);
                             svg.setAttribute('height', height);
                             svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
@@ -397,80 +417,123 @@
                                 groups[key].children.push(el);
                             });
 
+                            // Each group is drawn independently and wrapped in its
+                            // own try/catch: one malformed/missing node must not
+                            // silently take the rest of the chart's connectors
+                            // down with it.
                             Object.keys(groups).forEach(function (key) {
-                                var g = groups[key];
-                                var parentEl = byId[g.parentId];
-                                if (!parentEl) return;
-                                var pr = boxRect(parentEl);
-                                var childRects = g.children.map(boxRect);
+                                try {
+                                    var g = groups[key];
+                                    var parentEl = byId[g.parentId];
+                                    if (!parentEl) return;
+                                    var pr = boxRect(parentEl);
+                                    var childRects = g.children.map(boxRect);
+                                    if (!childRects.length) return;
 
-                                if (g.relation === 'tree') {
-                                    // Classic top-down elbow: drop from the parent's
-                                    // bottom-center to a horizontal bus positioned
-                                    // just above the children's own tops, then a tick
-                                    // down into each child's top-center. The bus only
-                                    // ever spans from the first child's center to the
-                                    // last child's center -- both read from their real
-                                    // rendered position, so it can never overshoot.
-                                    var topMost = Math.min.apply(null, childRects.map(function (r) { return r.top; }));
-                                    var busY = topMost - 16;
-                                    line(pr.centerX, pr.bottom, pr.centerX, busY);
-                                    if (childRects.length > 1) {
-                                        var xs = childRects.map(function (r) { return r.centerX; });
-                                        line(Math.min.apply(null, xs), busY, Math.max.apply(null, xs), busY);
+                                    if (g.relation === 'tree') {
+                                        // Classic top-down elbow: drop from the parent's
+                                        // bottom-center to a horizontal bus positioned
+                                        // just above the children's own tops, then a tick
+                                        // down into each child's top-center. The bus only
+                                        // ever spans from the first child's center to the
+                                        // last child's center, both read from their real
+                                        // rendered position, so it can never overshoot.
+                                        var busY = minOf(childRects.map(function (r) { return r.top; })) - 16;
+                                        line(pr.centerX, pr.bottom, pr.centerX, busY);
+                                        if (childRects.length > 1) {
+                                            var xs = childRects.map(function (r) { return r.centerX; });
+                                            line(minOf(xs), busY, maxOf(xs), busY);
+                                        }
+                                        childRects.forEach(function (r) {
+                                            line(r.centerX, busY, r.centerX, r.top);
+                                        });
+                                    } else if (g.relation === 'committee') {
+                                        // Sideways chain: tie out from the parent's right
+                                        // edge, vertical bus just left of the children's
+                                        // own left edge, a tick into each child's
+                                        // left-center.
+                                        var busX = minOf(childRects.map(function (r) { return r.left; })) - 18;
+                                        line(pr.right, pr.centerY, busX, pr.centerY);
+                                        if (childRects.length > 1) {
+                                            var ys = childRects.map(function (r) { return r.centerY; });
+                                            line(busX, minOf(ys), busX, maxOf(ys));
+                                        }
+                                        childRects.forEach(function (r) {
+                                            line(busX, r.centerY, r.left, r.centerY);
+                                        });
+                                    } else {
+                                        // Vertical (indented) stack: drop from the
+                                        // parent's bottom down to an indented vertical
+                                        // bus, a tick right into each child's left-center.
+                                        var busX2 = pr.left + 27;
+                                        var dropY = pr.bottom + 12;
+                                        line(pr.left + 4, pr.bottom, pr.left + 4, dropY);
+                                        line(pr.left + 4, dropY, busX2, dropY);
+                                        var ys2 = childRects.map(function (r) { return r.centerY; });
+                                        ys2.push(dropY);
+                                        line(busX2, minOf(ys2), busX2, maxOf(ys2));
+                                        childRects.forEach(function (r) {
+                                            line(busX2, r.centerY, r.left, r.centerY);
+                                        });
                                     }
-                                    childRects.forEach(function (r) {
-                                        line(r.centerX, busY, r.centerX, r.top);
-                                    });
-                                } else if (g.relation === 'committee') {
-                                    // Sideways chain: tie out from the parent's right
-                                    // edge, vertical bus just left of the children's
-                                    // own left edge, a tick into each child's
-                                    // left-center.
-                                    var leftMost = Math.min.apply(null, childRects.map(function (r) { return r.left; }));
-                                    var busX = leftMost - 18;
-                                    line(pr.right, pr.centerY, busX, pr.centerY);
-                                    if (childRects.length > 1) {
-                                        var ys = childRects.map(function (r) { return r.centerY; });
-                                        line(busX, Math.min.apply(null, ys), busX, Math.max.apply(null, ys));
+                                } catch (err) {
+                                    if (window.console &amp;&amp; console.error) {
+                                        console.error('dsr_connectors: failed to draw group', key, err);
                                     }
-                                    childRects.forEach(function (r) {
-                                        line(busX, r.centerY, r.left, r.centerY);
-                                    });
-                                } else {
-                                    // Vertical (indented) stack: drop from the
-                                    // parent's bottom down to an indented vertical
-                                    // bus, a tick right into each child's left-center.
-                                    var busX2 = pr.left + 27;
-                                    var dropY = pr.bottom + 12;
-                                    line(pr.left + 4, pr.bottom, pr.left + 4, dropY);
-                                    line(pr.left + 4, dropY, busX2, dropY);
-                                    var ys2 = childRects.map(function (r) { return r.centerY; }).concat([dropY]);
-                                    line(busX2, Math.min.apply(null, ys2), busX2, Math.max.apply(null, ys2));
-                                    childRects.forEach(function (r) {
-                                        line(busX2, r.centerY, r.left, r.centerY);
-                                    });
                                 }
                             });
                         }
 
-                        function scheduleDraw() {
-                            // Two passes: fonts/layout can still settle a frame after
-                            // 'load' fires, so redraw once more shortly after.
-                            draw();
-                            setTimeout(draw, 150);
+                        var redrawing = false;
+                        function safeDraw() {
+                            if (redrawing) return;
+                            redrawing = true;
+                            try { draw(); } catch (err) {
+                                if (window.console &amp;&amp; console.error) { console.error('dsr_connectors:', err); }
+                            }
+                            redrawing = false;
+                        }
+
+                        function scheduleRedraws() {
+                            // A real department tree can be large (hundreds of
+                            // boxes) and this page waits on web fonts -- a single
+                            // post-load redraw was not always enough for every
+                            // box's final size to have settled. Keep redrawing on
+                            // a schedule for a few seconds; each pass is cheap and
+                            // fully re-measures from scratch, so whichever pass
+                            // lands after layout has actually settled is correct,
+                            // and any earlier, premature pass is simply overwritten.
+                            [0, 150, 400, 800, 1500, 3000].forEach(function (delay) {
+                                setTimeout(safeDraw, delay);
+                            });
+                            if (document.fonts &amp;&amp; document.fonts.ready) {
+                                document.fonts.ready.then(safeDraw);
+                            }
                         }
 
                         if (document.readyState === 'complete') {
-                            scheduleDraw();
+                            scheduleRedraws();
                         } else {
-                            window.addEventListener('load', scheduleDraw);
+                            window.addEventListener('load', scheduleRedraws);
                         }
+
                         var resizeTimer;
                         window.addEventListener('resize', function () {
                             clearTimeout(resizeTimer);
-                            resizeTimer = setTimeout(draw, 150);
+                            resizeTimer = setTimeout(safeDraw, 150);
                         });
+
+                        if (window.ResizeObserver) {
+                            var roRow = document.querySelector('.dsr_roots_row');
+                            if (roRow) {
+                                var roTimer;
+                                var ro = new ResizeObserver(function () {
+                                    clearTimeout(roTimer);
+                                    roTimer = setTimeout(safeDraw, 100);
+                                });
+                                ro.observe(roRow);
+                            }
+                        }
                     })();
                 </script>
             </body>
