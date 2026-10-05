@@ -6,6 +6,22 @@ from odoo.exceptions import UserError
 class HrDepartment(models.Model):
     _inherit = 'hr.department'
 
+    # Adds to department_chart_types' own dept_type/dept_type_branch
+    # Selection (both share the same options list there) -- a department
+    # typed CEO Assistant renders beside its parent the same way a
+    # Committee does, just mirrored to the other side (left instead of
+    # right). dept_type_branch is a computed mirror of dept_type, so it
+    # needs the same new option or its compute raises on a CEO Assistant
+    # record.
+    dept_type = fields.Selection(
+        selection_add=[('ceo_assistant', 'CEO Assistant')],
+        ondelete={'ceo_assistant': 'set default'},
+    )
+    dept_type_branch = fields.Selection(
+        selection_add=[('ceo_assistant', 'CEO Assistant')],
+        ondelete={'ceo_assistant': 'set default'},
+    )
+
     job_count = fields.Integer(string='Job Position Count', compute='_compute_job_count')
 
     hierarchy_level = fields.Integer(
