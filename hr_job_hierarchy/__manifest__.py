@@ -34,7 +34,7 @@ chain instead of below it, everything else is a normal top-down tree
 colored by dept_type, using the same "PDF-matched" colors
 department_chart_types already defines.
 """,
-    'version': '18.0.1.0.38',
+    'version': '18.0.1.0.39',
     'category': 'Human Resources',
     'author': 'Ejad Tech',
     'website': 'https://ejadtech.sa',

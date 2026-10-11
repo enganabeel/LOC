@@ -34,14 +34,21 @@ class HrJobHierarchyController(http.Controller):
         })
 
     @http.route('/department_structure_report', type='http', auth='user')
-    def department_structure_report(self, **kw):
+    def department_structure_report(self, department_id=None, **kw):
         """Plain HTML/CSS org chart, built to match the LOC Positional
         Structure PDF layout exactly: dept_type='committee' children render
         beside their parent (a sideways chain) instead of below it, and
         every other level renders as a normal top-down tree, colored by
         dept_type (CEO/Committee) or by depth otherwise.
+
+        With a department_id query param (the "Department Structure by
+        Sector" wizard), scoped to just that department and everything
+        under it instead of the whole company.
         """
-        departments = request.env['hr.department'].search([('active', '=', True)])
+        domain = [('active', '=', True)]
+        if department_id:
+            domain.append(('id', 'child_of', int(department_id)))
+        departments = request.env['hr.department'].search(domain)
         roots = departments.filtered(
             lambda d: not d.parent_id or d.parent_id not in departments
         ).sorted(key=lambda d: (d.sequence, d.name or ''))
