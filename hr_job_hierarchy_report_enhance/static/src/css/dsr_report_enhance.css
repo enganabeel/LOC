@@ -51,3 +51,9 @@
 .dsr_header .dsr_header_text { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; padding-left: 18px; border-left: 1px solid #D5DCD7; }
 .dsr_header .dsr_header_company { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: 0.2px; color: #0D3B23; }
 .dsr_header .dsr_header_title { margin: 0; font-size: 11px; font-weight: 700; line-height: 1.2; letter-spacing: 2.4px; text-transform: uppercase; color: #8A6D1D; }
+
+/* ---- Level palette (client colour model) N-1 .. N-4 ---- */
+.dsr_level_1 { background-color: #0E5936; color: #FFFFFF; border-color: #0A3B24 #0B4A2C #0B4A2C; }
+.dsr_level_2 { background-color: #DCE5EA; color: #16324A; border-color: #8FA3B0 #B5C4CD #B5C4CD; }
+.dsr_level_3 { background-color: #CAE0EE; color: #16324A; border-color: #6F97B5 #9DB8CC #9DB8CC; }
+.dsr_level_4 { background-color: #F2F7FB; color: #16324A; border-color: #A8BDCC #D3DFE8 #D3DFE8; }
