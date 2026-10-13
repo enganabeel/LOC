@@ -13,7 +13,7 @@
               name="Department Structure Report: layout, header and colours">
         <xpath expr="//style" position="after">
             <link rel="stylesheet"
-                  href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.4"/>
+                  href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.5"/>
         </xpath>
         <xpath expr="//div[hasclass('dsr_header')]" position="replace">
             <div class="dsr_header">
@@ -105,6 +105,19 @@
         <field name="arch" type="xml">
             <xpath expr="//org" position="attributes">
                 <attribute name="node_width">315</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Department form: make Hierarchy Level editable (drives the report colours) -->
+    <record id="hr_department_form_hierarchy_level" model="ir.ui.view">
+        <field name="name">hr.department.form.hierarchy_level.editable</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='parent_id']" position="after">
+                <field name="hierarchy_level" readonly="0"/>
             </xpath>
         </field>
     </record>
