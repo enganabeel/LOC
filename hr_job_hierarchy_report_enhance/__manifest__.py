@@ -17,13 +17,18 @@ Extends ``hr_job_hierarchy`` (by inheritance, the base module is not modified):
 * Branded header: logo + company name + report title.
 """,
     'category': 'Human Resources',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.0.2',
     'author': 'Ejad Tech',
     'license': 'LGPL-3',
     'depends': ['hr_job_hierarchy'],
     'data': [
         'views/department_structure_report_templates.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'hr_job_hierarchy_report_enhance/static/src/css/org_levels.css',
+        ],
+    },
     'installable': True,
     'application': False,
     'auto_install': False,

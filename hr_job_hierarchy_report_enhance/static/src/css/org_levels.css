@@ -1,0 +1,7 @@
+/* Positional Structure (org view): client colour model N-1 .. N-4
+   level_0 = N-1, level_1 = N-2, level_2 = N-3, level_3 and deeper = N-4 */
+.o_org_view .o_org_job_card.o_org_job_level_0 { background-color: #0E5936 !important; border-top: 6px solid #0A3B24 !important; color: #FFFFFF !important; }
+.o_org_view .o_org_job_card.o_org_job_level_1 { background-color: #DCE5EA !important; border-top: 6px solid #8FA3B0 !important; color: #16324A !important; }
+.o_org_view .o_org_job_card.o_org_job_level_2 { background-color: #CAE0EE !important; border-top: 6px solid #6F97B5 !important; color: #16324A !important; }
+.o_org_view .o_org_job_card.o_org_job_level_3,
+.o_org_view .o_org_job_card.o_org_job_level_4 { background-color: #F2F7FB !important; border-top: 6px solid #A8BDCC !important; color: #16324A !important; }
