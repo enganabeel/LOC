@@ -13,7 +13,7 @@
               name="Department Structure Report: layout, header and colours">
         <xpath expr="//style" position="after">
             <link rel="stylesheet"
-                  href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.2"/>
+                  href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.3"/>
         </xpath>
         <xpath expr="//div[hasclass('dsr_header')]" position="replace">
             <div class="dsr_header">
@@ -65,4 +65,16 @@
             <t t-set="parent_lvl" t-value="parent_lvl"/>
         </xpath>
     </template>
+
+    <!-- Positional Structure (org view): card width 315px -->
+    <record id="hr_job_view_org_enhance" model="ir.ui.view">
+        <field name="name">hr.job.view.org.enhance</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr_job_hierarchy.hr_job_view_org"/>
+        <field name="arch" type="xml">
+            <xpath expr="//org" position="attributes">
+                <attribute name="node_width">315</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>
