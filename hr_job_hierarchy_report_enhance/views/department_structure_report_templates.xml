@@ -13,7 +13,10 @@
               name="Department Structure Report: layout, header and colours">
         <xpath expr="//style" position="after">
             <link rel="stylesheet"
-                  href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.5"/>
+                  href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.6"/>
+        </xpath>
+        <xpath expr="//title" position="replace">
+            <title>Functional Structure</title>
         </xpath>
         <xpath expr="//div[hasclass('dsr_header')]" position="replace">
             <div class="dsr_header">
@@ -21,7 +24,7 @@
                      src="/hr_job_hierarchy_report_enhance/static/src/img/dsr_logo.png"/>
                 <div class="dsr_header_text">
                     <div class="dsr_header_company" t-esc="env.company.name"/>
-                    <h1 class="dsr_header_title">Department Structure</h1>
+                    <h1 class="dsr_header_title">Functional Structure</h1>
                 </div>
             </div>
         </xpath>
@@ -40,6 +43,8 @@
             <t t-set="own_lvl"
                t-value="0 if node.dept_type in ('ceo', 'committee', 'ceo_assistant') else 1 if hl in (0, 1, 2) else 2 if hl == 3 else 3 if hl == 4 else 4"/>
         </xpath>
+        <!-- headcount removed from the cards -->
+        <xpath expr="//div[hasclass('dsr_box_badge')]" position="replace"/>
         <!-- Deputy CEO moves from the assistants side to the committees side -->
         <xpath expr="//t[@t-set='ceo_assistants']" position="attributes">
             <attribute name="t-value">node.child_ids.filtered(lambda c: c.active and c.dept_type == 'ceo_assistant' and 'deputy' not in (c.name or '').lower()).sorted(key=lambda c: (c.sequence, c.name or ''))</attribute>
@@ -67,6 +72,20 @@
         </xpath>
         <xpath expr="(//t[@t-set='depth'][@t-value='depth + 1'])[2]" position="after">
             <t t-set="parent_lvl" t-value="own_lvl"/>
+        </xpath>
+    </template>
+
+    <!-- PDF version: no headcount on the cards, new report title -->
+    <template id="report_dsr_node_content_enhance"
+              inherit_id="hr_job_hierarchy.report_dsr_node_content"
+              name="Department Structure PDF node: no headcount">
+        <xpath expr="//div[hasclass('dsr_box_badge')]" position="replace"/>
+    </template>
+    <template id="report_department_structure_enhance"
+              inherit_id="hr_job_hierarchy.report_department_structure"
+              name="Department Structure PDF: report title">
+        <xpath expr="//div[hasclass('dsr_header')]/h1" position="replace">
+            <h1>Functional Structure</h1>
         </xpath>
     </template>
 
