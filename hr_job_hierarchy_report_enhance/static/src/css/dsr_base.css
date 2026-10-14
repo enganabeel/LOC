@@ -63,3 +63,16 @@ ul.dsr_tree { gap: 0; align-items: flex-start; }
     .dsr_tree_scroll { overflow: visible; padding: 6px 0; }
     .dsr_legend { position: static; margin: 14px 0 0 0; box-shadow: none; }
 }
+
+/* ---- Positional report only (.dsr_pos on the scroll container) ---- */
+/* A side item whose own chain is taller than its card must reserve that height
+   (like a node row does) instead of overflowing onto the row below. */
+.dsr_pos .dsr_committee_item { display: flex; align-items: center; }
+.dsr_pos .dsr_committee_item > .dsr_box { flex: none; }
+.dsr_pos .dsr_committee_item > .dsr_committee_chain {
+    position: relative; left: auto; top: auto; transform: none;
+    flex: none; width: 0; margin-left: 16px; margin-right: -32px; align-items: flex-start;
+}
+/* No centre-line filler in vertical-list rows (their row is wider than the card). */
+.dsr_pos .dsr_vitem > .dsr_node_row::before,
+.dsr_pos .dsr_vitem > .dsr_node_row::after { display: none; }
