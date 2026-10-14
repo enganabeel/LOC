@@ -21,6 +21,7 @@
                 <group>
                     <field name="department_id"/>
                     <field name="job_id"/>
+                    <field name="show_ceo_office"/>
                 </group>
                 <div class="text-muted">
                     Choose a department to show all its job positions (and those of its
@@ -142,8 +143,8 @@
             <head>
                 <meta charset="utf-8"/>
                 <title>Positional Structure</title>
-                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_base.css?v=18.0.1.0.9"/>
-                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.9"/>
+                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_base.css?v=18.0.1.0.10"/>
+                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.10"/>
             </head>
             <body>
                 <div class="dsr_header">

@@ -9,6 +9,10 @@ class HrJobPositionalReportWizard(models.TransientModel):
 
     department_id = fields.Many2one('hr.department', string='Department')
     job_id = fields.Many2one('hr.job', string='Job Position')
+    show_ceo_office = fields.Boolean(
+        string='CEO Office', default=True,
+        help="Checked: show the CEO office and the jobs reporting to it. "
+             "Unchecked: the report is drawn without them.")
 
     @api.onchange('department_id')
     def _onchange_department_id(self):
@@ -28,4 +32,5 @@ class HrJobPositionalReportWizard(models.TransientModel):
             url = '/positional_structure_report?department_id=%d' % self.department_id.id
         else:
             raise UserError(_('Please select a department or a job position.'))
+        url += '&ceo_office=%d' % (1 if self.show_ceo_office else 0)
         return {'type': 'ir.actions.act_url', 'url': url, 'target': 'new'}

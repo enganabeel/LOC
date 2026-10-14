@@ -2,7 +2,7 @@
 from odoo import http
 from odoo.http import request
 
-from .tree import build_nodes
+from .tree import build_nodes, without_ceo_office
 
 
 class PositionalStructureReport(http.Controller):
@@ -26,10 +26,12 @@ class PositionalStructureReport(http.Controller):
         return result
 
     @http.route('/positional_structure_report', type='http', auth='user')
-    def positional_structure_report(self, department_id=None, job_id=None, **kw):
+    def positional_structure_report(self, department_id=None, job_id=None, ceo_office='1', **kw):
         env = request.env
         job_id = self._to_int(job_id)
         department_id = self._to_int(department_id)
+        show_ceo_office = str(ceo_office).lower() not in ('0', 'false', '')
+        parent_of = lambda j: j.parent_id.id  # noqa: E731
 
         if job_id:
             # A job: show it and everybody below it, down to the lowest position.
@@ -37,7 +39,9 @@ class PositionalStructureReport(http.Controller):
             if not root_job:
                 return request.not_found()
             jobs = self._descendants(root_job)
-            roots = build_nodes(jobs, lambda j: j.parent_id.id, top=root_job)
+            if not show_ceo_office:
+                jobs = without_ceo_office(jobs, parent_of, keep=root_job)
+            roots = build_nodes(jobs, parent_of, top=root_job)
         elif department_id:
             # A department: show it with every job of it and of its sub-departments.
             department = env['hr.department'].browse(department_id).exists()
@@ -45,11 +49,13 @@ class PositionalStructureReport(http.Controller):
                 return request.not_found()
             departments = env['hr.department'].search([('id', 'child_of', department.id)])
             jobs = env['hr.job'].search([('department_id', 'in', departments.ids)])
+            if not show_ceo_office:
+                jobs = without_ceo_office(jobs, parent_of)
             roots = [{
                 'name': department.name or '',
                 'sub': '',
                 'css': 'dsr_ceo',
-                'children': build_nodes(jobs, lambda j: j.parent_id.id),
+                'children': build_nodes(jobs, parent_of),
             }]
         else:
             return request.not_found()

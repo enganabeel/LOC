@@ -73,3 +73,25 @@ def build_nodes(jobs, parent_id_of, top=None):
         if job.id not in shown:
             nodes.append(make(job, frozenset(), is_ceo_office(job)))
     return nodes
+
+
+def without_ceo_office(jobs, parent_id_of, keep=None):
+    """``jobs`` minus every CEO-office job and everything reporting to one (any depth).
+
+    ``keep`` (a job) is never removed, nor anything below it that is not itself
+    under another CEO-office job.
+    """
+    jobs = list(jobs)
+    by_parent = {}
+    for job in jobs:
+        by_parent.setdefault(parent_id_of(job), []).append(job)
+    keep_id = keep.id if keep is not None else None
+    removed = set()
+    stack = [j for j in jobs if j.id != keep_id and is_ceo_office(j)]
+    while stack:
+        job = stack.pop()
+        if job.id in removed or job.id == keep_id:
+            continue
+        removed.add(job.id)
+        stack.extend(by_parent.get(job.id, []))
+    return [j for j in jobs if j.id not in removed]
