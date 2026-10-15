@@ -17,11 +17,11 @@ def is_ceo_office(job):
 
 
 def level_class(job):
-    """CSS class of a job card, from its Level field (N-1..N-4); unset -> N-4."""
+    """CSS class of a job card, from its Level field (N-1..N-4); unset -> white card."""
     if is_ceo_office(job):
         return CEO_OFFICE_CLASS
     level = getattr(job, 'level', False)
-    return 'dsr_level_%s' % (level if level in ('1', '2', '3', '4') else '4')
+    return 'dsr_level_%s' % (level if level in ('1', '2', '3', '4') else 'none')
 
 
 def job_node(job, children, side):
@@ -29,6 +29,8 @@ def job_node(job, children, side):
         'name': job.name or '',
         'sub': job.department_id.name if job.department_id else '',
         'css': level_class(job),
+        'current': getattr(job, 'no_of_employee', 0) or 0,
+        'needed': getattr(job, 'needed_employees', 0) or 0,
         'children': children,   # regular reports, drawn below the card
         'side': side,           # CEO-office reports, drawn beside the card
     }

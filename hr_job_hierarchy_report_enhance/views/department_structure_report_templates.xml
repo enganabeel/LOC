@@ -78,7 +78,7 @@
             </t>
         </xpath>
         <xpath expr="//div[hasclass('dsr_node_row')]/div[@t-attf-class]" position="attributes">
-            <attribute name="t-attf-class">dsr_box #{'dsr_ceo' if node.dept_type == 'ceo' else 'dsr_committee' if node.dept_type == 'committee' else 'dsr_ceo_assistant' if node.dept_type == 'ceo_assistant' else 'dsr_level_1' if own_lvl == 1 else 'dsr_level_2' if own_lvl == 2 else 'dsr_level_3' if own_lvl == 3 else 'dsr_level_4'}</attribute>
+            <attribute name="t-attf-class">dsr_box #{'dsr_ceo' if node.dept_type == 'ceo' else 'dsr_board' if (node.dept_type == 'committee' and not node.parent_id) else 'dsr_committee' if node.dept_type == 'committee' else 'dsr_ceo_assistant' if node.dept_type == 'ceo_assistant' else 'dsr_level_1' if own_lvl == 1 else 'dsr_level_2' if own_lvl == 2 else 'dsr_level_3' if own_lvl == 3 else 'dsr_level_4'}</attribute>
         </xpath>
         <xpath expr="(//t[@t-set='depth'][@t-value='depth + 1'])[1]" position="after">
             <t t-set="parent_lvl" t-value="own_lvl"/>

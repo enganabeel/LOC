@@ -59,7 +59,17 @@
 .dsr_level_4 { background-color: #F2F7FB; color: #16324A; border-color: #A8BDCC #D3DFE8 #D3DFE8; }
 
 /* ---- Deputy CEO: shown on the committees side with its own colour ---- */
-.dsr_box.dsr_deputy { background-color: #5B4B8A; border: 2px solid #44376B; border-top: 6px solid #2E2450; color: #FFFFFF; }
+.dsr_box.dsr_deputy { background-color: #595959; border: 2px solid #404040; border-top: 6px solid #2b2b2b; color: #FFFFFF; }
+.dsr_box.dsr_board { background-color: #5B4B8A; border: 2px solid #44376B; border-top: 6px solid #2E2450; color: #FFFFFF; }
 
 /* ---- N-CEO-Office level: gray card, white text ---- */
 .dsr_ceo_office { background-color: #6E6E6E; border: 2px solid #5A5A5A; border-top: 6px solid #3F3F3F; color: #FFFFFF; }
+
+/* positional report: job without Level -> white card, black text */
+.dsr_box.dsr_level_none { background-color: #FFFFFF; border: 2px solid #9AA6A0; border-top: 6px solid #9AA6A0; color: #000000; min-height: 36px; }
+.dsr_legend_item.dsr_level_none { background-color: #FFFFFF; border: 2px solid #9AA6A0; color: #000000; }
+/* employee count pills */
+.dsr_pos_counts { display: flex; gap: 6px; justify-content: center; margin-top: 2px; }
+.dsr_cnt { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 10px; font-size: 11px; line-height: 16px; background: #F1F1F1; color: #333; border: 1px solid #BDBDBD; }
+.dsr_cnt_need { background: #FFF1F1; color: #B71C1C; border-color: #E57373; }
+.dsr_cnt_icon { display: inline-block; width: 12px; height: 12px; line-height: 12px; border-radius: 50%; background: #D32F2F; color: #FFF; font-size: 9px; text-align: center; }

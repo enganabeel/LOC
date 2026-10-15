@@ -83,6 +83,10 @@
             <div t-attf-class="dsr_box #{node['css']}">
                 <div class="dsr_box_name" t-esc="node['name']"/>
                 <div t-if="node['sub']" class="dsr_box_sub" t-esc="node['sub']"/>
+                <div class="dsr_pos_counts">
+                    <span class="dsr_cnt dsr_cnt_cur" title="Current employees">&#128101; <t t-esc="node['current']"/></span>
+                    <span class="dsr_cnt dsr_cnt_need" title="Needed employees"><b class="dsr_cnt_icon">!</b> <t t-esc="node['needed']"/></span>
+                </div>
             </div>
             <div t-if="node['side']" class="dsr_committee_chain">
                 <t t-foreach="node['side']" t-as="side_node">
@@ -99,6 +103,10 @@
             <div t-attf-class="dsr_box #{node['css']}">
                 <div class="dsr_box_name" t-esc="node['name']"/>
                 <div t-if="node['sub']" class="dsr_box_sub" t-esc="node['sub']"/>
+                <div class="dsr_pos_counts">
+                    <span class="dsr_cnt dsr_cnt_cur" title="Current employees">&#128101; <t t-esc="node['current']"/></span>
+                    <span class="dsr_cnt dsr_cnt_need" title="Needed employees"><b class="dsr_cnt_icon">!</b> <t t-esc="node['needed']"/></span>
+                </div>
             </div>
             <div t-if="node['side']" class="dsr_committee_chain">
                 <t t-foreach="node['side']" t-as="side_node">
@@ -174,6 +182,7 @@
                     <div class="dsr_legend_item dsr_level_3">N-3</div>
                     <div class="dsr_legend_item dsr_level_4">N-4</div>
                     <div class="dsr_legend_item dsr_ceo_office">CEO Office</div>
+                    <div class="dsr_legend_item dsr_level_none">No Level</div>
                 </div>
             </body>
         </html>
