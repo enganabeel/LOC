@@ -26,6 +26,7 @@ def level_class(job):
 
 def job_node(job, children, side):
     return {
+        'id': job.id,
         'name': job.name or '',
         'sub': job.department_id.name if job.department_id else '',
         'css': level_class(job),
