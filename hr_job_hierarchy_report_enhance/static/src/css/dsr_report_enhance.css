@@ -76,3 +76,6 @@
 
 .dsr_job_link, .dsr_job_link:hover, .dsr_job_link:visited { color: inherit; text-decoration: none; }
 .dsr_job_link:hover { text-decoration: underline; }
+
+/* department / sub-title line under the card title: hidden in all structure reports */
+.dsr_box .dsr_box_sub { display: none !important; }

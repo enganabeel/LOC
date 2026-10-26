@@ -155,8 +155,8 @@
             <head>
                 <meta charset="utf-8"/>
                 <title>Positional Structure</title>
-                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_base.css?v=18.0.1.0.16"/>
-                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.16"/>
+                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_base.css?v=18.0.1.0.18"/>
+                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.18"/>
             </head>
             <body>
                 <div class="dsr_header">
@@ -185,7 +185,6 @@
                     <div class="dsr_legend_item dsr_level_2">N-2</div>
                     <div class="dsr_legend_item dsr_level_3">N-3</div>
                     <div class="dsr_legend_item dsr_level_4">N-4</div>
-                    <div class="dsr_legend_item dsr_ceo_office">N-0 (CEO Office)</div>
                     <div class="dsr_legend_item dsr_level_none">Below N-4</div>
                 </div>
             </body>
