@@ -71,8 +71,8 @@
 /* employee count pills */
 .dsr_pos_counts { display: flex; gap: 6px; justify-content: center; margin-top: 2px; }
 .dsr_cnt { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 10px; font-size: 11px; line-height: 16px; background: #F1F1F1; color: #333; border: 1px solid #BDBDBD; }
-.dsr_cnt_need { background: #FFF1F1; color: #B71C1C; border-color: #E57373; }
-.dsr_cnt_icon { display: inline-block; width: 12px; height: 12px; line-height: 12px; border-radius: 50%; background: #D32F2F; color: #FFF; font-size: 9px; text-align: center; }
+.dsr_cnt_need { background: #EAF6EE; color: #0E5936; border-color: #5FAE82; }
+.dsr_cnt_icon { display: inline-block; width: 12px; height: 12px; line-height: 12px; border-radius: 50%; background: #0E5936; color: #FFF; font-size: 9px; text-align: center; }
 
 .dsr_job_link, .dsr_job_link:hover, .dsr_job_link:visited { color: inherit; text-decoration: none; }
 .dsr_job_link:hover { text-decoration: underline; }

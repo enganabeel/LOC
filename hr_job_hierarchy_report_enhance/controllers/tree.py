@@ -21,7 +21,7 @@ def level_class(job):
     if is_ceo_office(job):
         return CEO_OFFICE_CLASS
     level = getattr(job, 'level', False)
-    return 'dsr_level_%s' % (level if level in ('1', '2', '3', '4') else 'none')
+    return 'dsr_level_%s' % (level if level in ('1', '2', '3', '4') else 'none')  # unset or 'below' -> white card
 
 
 def job_node(job, children, side):
