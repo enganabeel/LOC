@@ -2,7 +2,7 @@
 from odoo import http
 from odoo.http import request
 
-from .tree import build_nodes, totals, without_ceo_office
+from .tree import build_nodes, prune_by_level, totals, without_ceo_office
 
 
 class PositionalStructureReport(http.Controller):
@@ -26,11 +26,13 @@ class PositionalStructureReport(http.Controller):
         return result
 
     @http.route('/positional_structure_report', type='http', auth='user')
-    def positional_structure_report(self, department_id=None, job_id=None, ceo_office='1', **kw):
+    def positional_structure_report(self, department_id=None, job_id=None, ceo_office='1', level='5', **kw):
         env = request.env
         job_id = self._to_int(job_id)
         department_id = self._to_int(department_id)
         show_ceo_office = str(ceo_office).lower() not in ('0', 'false', '')
+        max_rank = self._to_int(level)
+        max_rank = max_rank if 1 <= max_rank <= 5 else 5
         parent_of = lambda j: j.parent_id.id  # noqa: E731
 
         if job_id:
@@ -41,7 +43,7 @@ class PositionalStructureReport(http.Controller):
             jobs = self._descendants(root_job)
             if not show_ceo_office:
                 jobs = without_ceo_office(jobs, parent_of, keep=root_job)
-            roots = build_nodes(jobs, parent_of, top=root_job)
+            roots = prune_by_level(build_nodes(jobs, parent_of, top=root_job), max_rank)
         elif department_id:
             # A department: show it with every job of it and of its sub-departments.
             department = env['hr.department'].browse(department_id).exists()
@@ -55,7 +57,7 @@ class PositionalStructureReport(http.Controller):
                 'name': department.name or '',
                 'sub': '',
                 'css': 'dsr_ceo',
-                'children': build_nodes(jobs, parent_of),
+                'children': prune_by_level(build_nodes(jobs, parent_of), max_rank),
             }]
         else:
             return request.not_found()

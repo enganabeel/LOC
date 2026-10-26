@@ -91,3 +91,8 @@
 .dsr_total_open { background: #FFF68A; color: #3A3300; }
 .dsr_total_all { background: #0E5226; color: #FFF; }
 .dsr_legend_row .dsr_legend_item { font-size: 12px; padding: 4px 10px; }
+
+/* legend: tight box, level chips spread over the full width (no empty gaps) */
+.dsr_legend { width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 10px; gap: 8px; }
+.dsr_legend_row { justify-content: stretch; align-items: stretch; margin: 0; }
+.dsr_legend_row .dsr_legend_item { flex: 1 1 0; justify-content: center; min-height: 0; height: auto; margin: 0; padding: 5px 10px; box-sizing: border-box; }

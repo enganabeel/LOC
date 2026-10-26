@@ -24,12 +24,38 @@ def level_class(job):
     return 'dsr_level_%s' % (level if level in ('1', '2', '3', '4') else 'none')  # unset or 'below' -> white card
 
 
+def level_rank(job):
+    """1..4 for N-1..N-4, 5 for 'Below N-4' / unset, 0 for CEO-office jobs."""
+    if is_ceo_office(job):
+        return 0
+    level = getattr(job, 'level', False)
+    return int(level) if level in ('1', '2', '3', '4') else 5
+
+
+def prune_by_level(nodes, max_rank):
+    """Keep only cards whose rank is <= ``max_rank`` (1..4); 5 keeps everything.
+
+    A card that is cut takes its whole branch with it. CEO-office side chains are
+    never cut (they are governed by the "CEO Office" option).
+    """
+    if max_rank >= 5:
+        return nodes
+    result = []
+    for n in nodes:
+        n = dict(n)
+        n['children'] = prune_by_level(
+            [c for c in (n.get('children') or []) if c.get('rank', 5) <= max_rank], max_rank)
+        result.append(n)
+    return result
+
+
 def job_node(job, children, side):
     return {
         'id': job.id,
         'name': job.name or '',
         'sub': job.department_id.name if job.department_id else '',
         'css': level_class(job),
+        'rank': level_rank(job),
         'current': getattr(job, 'no_of_employee', 0) or 0,
         'needed': getattr(job, 'needed_employees', 0) or 0,
         'children': children,   # regular reports, drawn below the card
