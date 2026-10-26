@@ -2,7 +2,7 @@
 from odoo import http
 from odoo.http import request
 
-from .tree import build_nodes, without_ceo_office
+from .tree import build_nodes, totals, without_ceo_office
 
 
 class PositionalStructureReport(http.Controller):
@@ -62,5 +62,5 @@ class PositionalStructureReport(http.Controller):
 
         return request.render(
             'hr_job_hierarchy_report_enhance.positional_structure_report_page',
-            {'roots': roots},
+            {'roots': roots, 'totals': totals(roots)},
         )

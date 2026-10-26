@@ -79,3 +79,13 @@
 
 /* department / sub-title line under the card title: hidden in all structure reports */
 .dsr_box .dsr_box_sub { display: none !important; }
+
+/* legend: totals row above the level row */
+.dsr_legend { flex-direction: column; align-items: stretch; gap: 6px; }
+.dsr_legend_row { display: flex; gap: 5px; }
+.dsr_totals { display: flex; gap: 0; border-radius: 4px; overflow: hidden; font-size: 12px; }
+.dsr_total { display: flex; justify-content: space-between; gap: 18px; padding: 3px 8px; white-space: nowrap; }
+.dsr_total b { font-weight: 600; }
+.dsr_total_cur { background: #D9F0D3; color: #000; }
+.dsr_total_open { background: #FFFF8A; color: #000; }
+.dsr_total_all { background: #0E5226; color: #FFF; }

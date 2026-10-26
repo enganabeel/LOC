@@ -98,3 +98,16 @@ def without_ceo_office(jobs, parent_id_of, keep=None):
         removed.add(job.id)
         stack.extend(by_parent.get(job.id, []))
     return [j for j in jobs if j.id not in removed]
+
+
+def totals(nodes):
+    """Sum current / needed employees over every displayed card (children and side chains)."""
+    cur = need = 0
+    stack = list(nodes)
+    while stack:
+        n = stack.pop()
+        cur += n.get('current', 0) or 0
+        need += n.get('needed', 0) or 0
+        stack.extend(n.get('children') or [])
+        stack.extend(n.get('side') or [])
+    return {'current': cur, 'needed': need, 'total': cur + need}
