@@ -71,8 +71,9 @@
 /* employee count pills */
 .dsr_pos_counts { display: flex; gap: 6px; justify-content: center; margin-top: 2px; }
 .dsr_cnt { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 10px; font-size: 11px; line-height: 16px; background: #F1F1F1; color: #333; border: 1px solid #BDBDBD; }
-.dsr_cnt_need { background: #EAF6EE; color: #0E5936; border-color: #5FAE82; }
-.dsr_cnt_icon { display: inline-block; width: 12px; height: 12px; line-height: 12px; border-radius: 50%; background: #0E5936; color: #FFF; font-size: 9px; text-align: center; }
+.dsr_cnt_cur { background: #E3F3E8; color: #0E5936; border-color: #5FAE82; }
+.dsr_cnt_need { background: #FFF6B8; color: #5C4A00; border-color: #E0C23A; }
+.dsr_cnt_icon { display: inline-block; width: 12px; height: 12px; line-height: 12px; border-radius: 50%; background: #C99A00; color: #FFF; font-size: 9px; text-align: center; }
 
 .dsr_job_link, .dsr_job_link:hover, .dsr_job_link:visited { color: inherit; text-decoration: none; }
 .dsr_job_link:hover { text-decoration: underline; }
@@ -87,8 +88,8 @@
 .dsr_total { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 7px 14px; border-radius: 6px; white-space: nowrap; flex: 1 1 auto; }
 .dsr_total span { font-weight: 500; }
 .dsr_total b { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
-.dsr_total_cur { background: #D9F0D3; color: #0B2E14; }
-.dsr_total_open { background: #FFF68A; color: #3A3300; }
+.dsr_total_cur { background: #D9F0D3; color: #0B3D1E; box-shadow: inset 0 0 0 1px #5FAE82; }
+.dsr_total_open { background: #FFF68A; color: #3A3300; box-shadow: inset 0 0 0 1px #E0C23A; }
 .dsr_total_all { background: #0E5226; color: #FFF; }
 .dsr_legend_row .dsr_legend_item { font-size: 12px; padding: 4px 10px; }
 

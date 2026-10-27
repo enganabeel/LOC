@@ -156,8 +156,8 @@
             <head>
                 <meta charset="utf-8"/>
                 <title>Positional Structure</title>
-                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_base.css?v=18.0.1.0.22"/>
-                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.22"/>
+                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_base.css?v=18.0.1.0.24"/>
+                <link rel="stylesheet" href="/hr_job_hierarchy_report_enhance/static/src/css/dsr_report_enhance.css?v=18.0.1.0.24"/>
             </head>
             <body>
                 <div class="dsr_header">
@@ -183,8 +183,8 @@
                 </div>
                 <div class="dsr_legend">
                     <div class="dsr_totals">
-                        <div class="dsr_total dsr_total_cur"><span>Current employees</span><b t-esc="totals['current']"/></div>
-                        <div class="dsr_total dsr_total_open"><span>Opened roles</span><b t-esc="totals['needed']"/></div>
+                        <div class="dsr_total dsr_total_cur"><span>Filled</span><b t-esc="totals['current']"/></div>
+                        <div class="dsr_total dsr_total_open"><span>Vacant</span><b t-esc="totals['needed']"/></div>
                         <div class="dsr_total dsr_total_all"><span>Total</span><b t-esc="totals['total']"/></div>
                     </div>
                     <div class="dsr_legend_row">
